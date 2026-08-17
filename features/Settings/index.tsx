@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   StyleSheet,
   Text,
@@ -16,17 +16,22 @@ import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
 import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery } from "@/database/queries";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 
 const Settings = () => {
   const { height, width } = useWindowDimensions();
   const { user } = useAuth();
+  const { isDark, themeMode, setThemeMode } = useTheme();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [darkModeEnabled, setDarkModeEnabled] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [budgetAmount, setBudgetAmount] = useState("");
   const [budgetPeriod, setBudgetPeriod] = useState("monthly");
   const [hasBudget, setHasBudget] = useState(false);
   const [showBudgetForm, setShowBudgetForm] = useState(false);
+
+  useEffect(() => {
+    loadBudget();
+  }, []);
 
   const loadBudget = async () => {
     try {
@@ -174,8 +179,8 @@ const Settings = () => {
               subtitle="Enable dark theme"
               rightElement={
                 <Switch
-                  value={darkModeEnabled}
-                  onValueChange={setDarkModeEnabled}
+                  value={themeMode === "dark"}
+                  onValueChange={(val) => setThemeMode(val ? "dark" : "auto")}
                   trackColor={{ false: "#ccc", true: "#4f46e5" }}
                 />
               }

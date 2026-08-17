@@ -4,6 +4,7 @@ import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, View, StyleSheet } from "react-native";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 const Initializer = () => {
   const { isLoading } = useAuth();
@@ -40,7 +41,9 @@ const Initializer = () => {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <Initializer />
+      <ThemeProvider>
+        <Initializer />
+      </ThemeProvider>
     </AuthProvider>
   );
 }
