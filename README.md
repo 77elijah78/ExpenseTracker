@@ -1,50 +1,75 @@
-# Welcome to your Expo app 👋
+# Expense Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native expense tracking app built with Expo, featuring user authentication, expense management, budget tracking, and analytics.
+
+## Features
+
+- User authentication (Sign Up / Sign In)
+- Add expenses with categories, dates, and currencies
+- View expense list with search and filtering
+- Track spending with pie charts and statistics
+- Set and manage monthly/weekly/yearly budgets
+- Budget alert notifications
+- Custom category management
+- Dark/Light theme support
+- Export data (CSV/PDF)
+- Profile management
+
+## Tech Stack
+
+- React Native + Expo
+- Expo Router (file-based routing)
+- Expo SQLite (local database)
+- React Navigation (Drawer)
+- TypeScript
+- React Native Gifted Charts
 
 ## Get started
 
 1. Install dependencies
 
-   ```bash
-   npm install
-   ```
+    ```bash
+    npm install
+    ```
 
 2. Start the app
 
-   ```bash
-   npx expo start
-   ```
+    ```bash
+    npx expo start
+    ```
 
-In the output, you'll find options to open the app in a
+3. Run on device/simulator
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+    ```bash
+    npm run ios
+    npm run android
+    npm run web
+    ```
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Project Structure
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+app/                  # Expo Router screens
+  (auth)/             # Authentication screens
+  (root)/             # Main app screens
+components/           # Reusable UI components
+features/             # Feature-specific screens
+  Home/
+  AddExpense/
+  ExpenseList/
+  Settings/
+  Profile/
+database/             # SQLite database layer
+context/              # React contexts (Auth, Theme)
+hooks/                # Custom React hooks
+types/                # TypeScript type definitions
+utils/                # Utility functions
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Scripts
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `npm start` - Start Expo development server
+- `npm run ios` - Run on iOS simulator
+- `npm run android` - Run on Android emulator
+- `npm run web` - Run on web
+- `npm run lint` - Run ESLint
