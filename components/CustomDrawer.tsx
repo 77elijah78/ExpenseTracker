@@ -57,6 +57,17 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           )}
         />
         <DrawerItem
+          label="Profile"
+          onPress={() => props.navigation.navigate("Profile")}
+          style={[
+            styles.drawerItem,
+            currentRoute === "Profile" && styles.activeDrawerItem,
+          ]}
+          icon={() => (
+            <Image source={icons.profileIcon} style={{ width: 24, height: 24 }} />
+          )}
+        />
+        <DrawerItem
           label="Settings"
           onPress={() => props.navigation.navigate("Settings")}
           style={[
