@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   RefreshControl,
   TextInput,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getAllExpensesQuery, deleteExpenseQuery } from "@/database/queries";
@@ -26,13 +27,17 @@ const ExpenseList = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<"all" | "today" | "week" | "month">("all");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [categories, setCategories] = useState<string[]>([]);
 
   const loadExpenses = async () => {
     try {
       const data = await getAllExpensesQuery(1) as ExpenseType[];
       const sorted = data.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       setExpenses(sorted);
-      applyFilters(sorted, searchQuery, selectedFilter);
+      const uniqueCategories = [...new Set(sorted.map(exp => exp.category).filter(Boolean))] as string[];
+      setCategories(uniqueCategories);
+      applyFilters(sorted, searchQuery, selectedFilter, selectedCategory);
     } catch (error) {
       console.error("Error loading expenses:", error);
       Alert.alert("Error", "Failed to load expenses");
@@ -42,7 +47,7 @@ const ExpenseList = () => {
     }
   };
 
-  const applyFilters = useCallback((data: ExpenseType[], query: string, filter: string) => {
+  const applyFilters = useCallback((data: ExpenseType[], query: string, filter: string, category: string) => {
     let filtered = [...data];
 
     if (query.trim()) {
@@ -72,6 +77,10 @@ const ExpenseList = () => {
       });
     }
 
+    if (category !== "all") {
+      filtered = filtered.filter((exp) => exp.category === category);
+    }
+
     setFilteredExpenses(filtered);
   }, []);
 
@@ -80,8 +89,8 @@ const ExpenseList = () => {
   }, []);
 
   useEffect(() => {
-    applyFilters(expenses, searchQuery, selectedFilter);
-  }, [searchQuery, selectedFilter, expenses, applyFilters]);
+    applyFilters(expenses, searchQuery, selectedFilter, selectedCategory);
+  }, [searchQuery, selectedFilter, selectedCategory, expenses, applyFilters]);
 
   const handleDelete = (id: number | undefined) => {
     if (!id) return;
@@ -245,6 +254,48 @@ const ExpenseList = () => {
         <FilterButton label="Week" value="week" />
         <FilterButton label="Month" value="month" />
       </View>
+
+      {categories.length > 0 && (
+        <View style={styles.categoryFilterContainer}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <TouchableOpacity
+              style={[
+                styles.categoryFilterChip,
+                selectedCategory === "all" && styles.activeCategoryFilterChip,
+              ]}
+              onPress={() => setSelectedCategory("all")}
+            >
+              <Text
+                style={[
+                  styles.categoryFilterText,
+                  selectedCategory === "all" && styles.activeCategoryFilterText,
+                ]}
+              >
+                All
+              </Text>
+            </TouchableOpacity>
+            {categories.map((cat) => (
+              <TouchableOpacity
+                key={cat}
+                style={[
+                  styles.categoryFilterChip,
+                  selectedCategory === cat && styles.activeCategoryFilterChip,
+                ]}
+                onPress={() => setSelectedCategory(cat)}
+              >
+                <Text
+                  style={[
+                    styles.categoryFilterText,
+                    selectedCategory === cat && styles.activeCategoryFilterText,
+                  ]}
+                >
+                  {cat}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       {loading ? (
         <View style={styles.loadingContainer}>
@@ -441,6 +492,31 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 10,
     color: "#888",
+  },
+  categoryFilterContainer: {
+    backgroundColor: "#fff",
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eee",
+  },
+  categoryFilterChip: {
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: "#f0f0f0",
+    marginRight: 10,
+  },
+  activeCategoryFilterChip: {
+    backgroundColor: "#4f46e5",
+  },
+  categoryFilterText: {
+    fontSize: 14,
+    color: "#666",
+    fontWeight: "500",
+  },
+  activeCategoryFilterText: {
+    color: "#fff",
   },
 });
 
