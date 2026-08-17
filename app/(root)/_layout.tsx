@@ -1,8 +1,11 @@
 import CustomDrawer from "@/components/CustomDrawer";
 import { Drawer } from "expo-router/drawer";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
 
 
 export default function RootLayout() {
+    useAuthGuard();
+
     return (
 
         <Drawer drawerContent={(props) =>

@@ -6,7 +6,7 @@ import {useState} from "react";
 import CustomButton from "@/components/CustomButton";
 import {LinearGradient} from 'expo-linear-gradient';
 import {icons} from "@/constants"
-import {createUserQuery} from "@/database/queries";
+import {useAuth} from "@/context/AuthContext";
 
 
 const SignUp = () => {
@@ -18,6 +18,7 @@ const SignUp = () => {
     })
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
+    const { signup } = useAuth();
 
     const handleSignUp = async () => {
         if (!form.fullName || !form.email || !form.password) {
@@ -33,11 +34,11 @@ const SignUp = () => {
         setIsSubmitting(true);
         setError("");
 
-        try {
-            await createUserQuery(form.fullName, form.email, form.password);
+        const result = await signup(form.fullName, form.email, form.password);
+        if (result.success) {
             router.replace("/SignIn");
-        } catch (e: any) {
-            setError(e.message || "Sign up failed. Please try again.");
+        } else {
+            setError(result.error || "Sign up failed. Please try again.");
             setIsSubmitting(false);
         }
     };
@@ -63,15 +64,15 @@ const SignUp = () => {
                     color: "#0172c2"
                 }}> Sign in</Text>
             </View>
-            <InputField label={"Name"} placeholder={"Amir mala"} onChangeText={(value) => {
+            <InputField label={"Name"} placeholder={"Amir mala"} onChangeText={(value: string) => {
                 setForm({...form, fullName: value})
             }}
                         icon={icons.nameIcon}/>
-            <InputField label={"Email"} placeholder={"...@email.com"} onChangeText={(value) => {
+            <InputField label={"Email"} placeholder={"...@email.com"} onChangeText={(value: string) => {
                 setForm({...form, email: value})
             }}
                         icon={icons.emailIcon}/>
-            <InputField label={"Password"} placeholder={"12345678"} onChangeText={(value) => {
+            <InputField label={"Password"} placeholder={"12345678"} onChangeText={(value: string) => {
                 setForm({...form, password: value})
             }}
                         icon={icons.passwordIcon}/>

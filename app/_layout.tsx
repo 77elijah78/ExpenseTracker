@@ -2,8 +2,11 @@ import { getDB } from "@/database/db";
 import { initializeSchema } from "@/database/schema";
 import { Stack } from "expo-router";
 import { useEffect } from "react";
+import { ActivityIndicator, View, StyleSheet } from "react-native";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 
-export default function RootLayout() {
+const Initializer = () => {
+  const { isLoading } = useAuth();
 
   useEffect(() => {
     const initializeDB = async () => {
@@ -16,6 +19,15 @@ export default function RootLayout() {
     };
     initializeDB();
   }, []);
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#4f46e5" />
+      </View>
+    );
+  }
+
   return (
     <Stack>
       <Stack.Screen name="index" options={{ headerShown: false }} />
@@ -23,4 +35,21 @@ export default function RootLayout() {
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
     </Stack>
   );
+};
+
+export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <Initializer />
+    </AuthProvider>
+  );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fff",
+  },
+});

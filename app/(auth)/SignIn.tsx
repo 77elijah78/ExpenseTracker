@@ -6,7 +6,7 @@ import {useState} from "react";
 import CustomButton from "@/components/CustomButton";
 import {icons} from "@/constants"
 import {LinearGradient} from 'expo-linear-gradient';
-import {getUserByEmailQuery} from "@/database/queries";
+import {useAuth} from "@/context/AuthContext";
 
 const SignIn = () => {
     const {height} = useWindowDimensions();
@@ -16,6 +16,7 @@ const SignIn = () => {
     })
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
+    const { login } = useAuth();
 
     const handleSignIn = async () => {
         if (!form.email || !form.password) {
@@ -26,16 +27,11 @@ const SignIn = () => {
         setIsSubmitting(true);
         setError("");
 
-        try {
-            const user = await getUserByEmailQuery(form.email);
-            if (!user) {
-                setError("User not found. Please sign up first.");
-                setIsSubmitting(false);
-                return;
-            }
+        const result = await login(form.email, form.password);
+        if (result.success) {
             router.replace("/(root)/Home");
-        } catch {
-            setError("Sign in failed. Please try again.");
+        } else {
+            setError(result.error || "Sign in failed. Please try again.");
             setIsSubmitting(false);
         }
     };
@@ -59,11 +55,11 @@ const SignIn = () => {
                     router.replace("/SignUp")
                 }}> Sign up</Text>
             </View>
-            <InputField label={"Email"} placeholder={""} onChangeText={(value) => {
+            <InputField label={"Email"} placeholder={""} onChangeText={(value: string) => {
                 setForm({...form, email: value})
             }}
                         icon={icons.emailIcon}/>
-            <InputField label={"Password"} placeholder={""} onChangeText={(value) => {
+            <InputField label={"Password"} placeholder={""} onChangeText={(value: string) => {
                 setForm({...form, password: value})
             }}
                         icon={icons.passwordIcon}/>
