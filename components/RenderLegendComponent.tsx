@@ -1,4 +1,11 @@
-import { Text, View } from 'react-native';
+import { Text, View } from "react-native";
+
+interface LegendItem {
+  value: number;
+  color: string;
+  category: string;
+  amount: number;
+}
 
 const renderDot = (color: string) => {
   return (
@@ -15,7 +22,21 @@ const renderDot = (color: string) => {
 };
 
 
-const renderLegendComponent = () => {
+const renderLegendComponent = (data: LegendItem[] = []) => {
+  if (data.length === 0) {
+    return (
+      <View style={{
+        alignItems:"center",
+        alignSelf:"center",
+        justifyContent:"center",
+        marginLeft:20,
+        marginVertical:15
+      }}>
+        <Text style={{color: '#888'}}>No data available</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={{
       alignItems:"center",
@@ -24,45 +45,21 @@ const renderLegendComponent = () => {
       marginLeft:20,
       marginVertical:15
     }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          marginBottom: 10,
-        }}>
+      {data.slice(0, 4).map((item, index) => (
         <View
+          key={index}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            width: 120,
-            marginRight: 20,
+            width: 180,
+            marginBottom: 8,
           }}>
-          {renderDot('#006DFF')}
-          <Text style={{color: 'black'}}>Excellent: 47%</Text>
+          {renderDot(item.color)}
+          <Text style={{color: 'black', fontSize: 12}}>
+            {item.category}: {item.value}%
+          </Text>
         </View>
-        <View
-          style={{flexDirection: 'row', alignItems: 'center', width: 120}}>
-          {renderDot('#8F80F3')}
-          <Text style={{color: 'black'}}>Okay: 16%</Text>
-        </View>
-      </View>
-      <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            width: 120,
-            marginRight: 20,
-          }}>
-          {renderDot('#3BE9DE')}
-          <Text style={{color: 'black'}}>Good: 40%</Text>
-        </View>
-        <View
-          style={{flexDirection: 'row', alignItems: 'center', width: 120}}>
-          {renderDot('#FF7F97')}
-          <Text style={{color: 'black'}}>Poor: 3%</Text>
-        </View>
-      </View>
+      ))}
     </View>
   );
 };

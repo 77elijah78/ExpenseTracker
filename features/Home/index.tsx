@@ -1,24 +1,35 @@
 import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import renderLegendComponent from "@/components/RenderLegendComponent";
-import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import React, { useEffect, useState, useMemo } from "react";
+import { StyleSheet, Text, useWindowDimensions, View, TouchableOpacity } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getAllExpensesQuery } from "@/database/queries";
+import { Ionicons } from "@expo/vector-icons";
+
+type PeriodType = "week" | "month" | "year";
 
 export default function HomeScreen() {
   const { height, width } = useWindowDimensions();
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [selectedPeriod, setSelectedPeriod] = useState<PeriodType>("month");
+  const [expenses, setExpenses] = useState<any[]>([]);
 
   useEffect(() => {
     loadStats();
   }, []);
 
+  useEffect(() => {
+    loadStats();
+  }, [selectedPeriod]);
+
   const loadStats = async () => {
     try {
-      const expenses = await getAllExpensesQuery(1);
-      const total = expenses.reduce((sum: number, exp: any) => sum + (exp.amount || 0), 0);
+      const data = await getAllExpensesQuery(1);
+      setExpenses(data);
+      const filtered = filterByPeriod(data, selectedPeriod);
+      const total = filtered.reduce((sum: number, exp: any) => sum + (exp.amount || 0), 0);
       setTotalExpenses(total);
     } catch (error) {
       console.error("Error loading stats:", error);
@@ -27,16 +38,47 @@ export default function HomeScreen() {
     }
   };
 
-  const pieData = [
-    {
-      value: 35,
-      color: "#009FFF",
-      gradientCenterColor: "#006DFF",
-      focused: true,
-    },
-    { value: 30, color: "#93FCF8", gradientCenterColor: "#3BE9DE" },
-    { value: 25, color: "#BDB2FA", gradientCenterColor: "#8F80F3" },
-    { value: 10, color: "#FFA5BA", gradientCenterColor: "#FF7F97" },
+  const filterByPeriod = (data: any[], period: PeriodType) => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    return data.filter((exp) => {
+      const expDate = new Date(exp.date);
+      if (period === "week") {
+        const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+        return expDate >= weekAgo;
+      } else if (period === "month") {
+        return expDate.getMonth() === now.getMonth() && expDate.getFullYear() === now.getFullYear();
+      } else if (period === "year") {
+        return expDate.getFullYear() === now.getFullYear();
+      }
+      return true;
+    });
+  };
+
+  const categoryBreakdown = useMemo(() => {
+    const filtered = filterByPeriod(expenses, selectedPeriod);
+    const categoryMap = new Map<string, number>();
+    
+    filtered.forEach((exp) => {
+      const cat = exp.category || "Uncategorized";
+      categoryMap.set(cat, (categoryMap.get(cat) || 0) + (exp.amount || 0));
+    });
+
+    const total = filtered.reduce((sum, exp) => sum + (exp.amount || 0), 0);
+    const colors = ["#009FFF", "#93FCF8", "#BDB2FA", "#FFA5BA", "#FFD93D", "#6BCB77", "#FF6B6B", "#4ECDC4"];
+    
+    return Array.from(categoryMap.entries()).map(([category, amount], index) => ({
+      value: total > 0 ? Math.round((amount / total) * 100) : 0,
+      amount,
+      category,
+      color: colors[index % colors.length],
+      gradientCenterColor: colors[(index + 1) % colors.length],
+    }));
+  }, [expenses, selectedPeriod]);
+
+  const pieData = categoryBreakdown.length > 0 ? categoryBreakdown : [
+    { value: 100, amount: 0, category: "No Data", color: "#ccc", gradientCenterColor: "#ddd" }
   ];
 
   const formatCurrency = (amount: number) => {
@@ -45,6 +87,38 @@ export default function HomeScreen() {
       currency: "USD",
     }).format(amount);
   };
+
+  const getTopCategory = () => {
+    if (categoryBreakdown.length === 0) return "N/A";
+    return categoryBreakdown.reduce((max, cat) => cat.amount > max.amount ? cat : max, categoryBreakdown[0]).category;
+  };
+
+  const PeriodButton = ({ label, period }: { label: string; period: PeriodType }) => (
+    <TouchableOpacity
+      style={[
+        styles.periodButton,
+        selectedPeriod === period && styles.activePeriodButton,
+      ]}
+      onPress={() => setSelectedPeriod(period)}
+    >
+      <Ionicons
+        name={
+          period === "week" ? "calendar-outline" :
+          period === "month" ? "calendar" : "calendar-sharp"
+        }
+        size={16}
+        color={selectedPeriod === period ? "#fff" : "#666"}
+      />
+      <Text
+        style={[
+          styles.periodButtonText,
+          selectedPeriod === period && styles.activePeriodText,
+        ]}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -62,11 +136,20 @@ export default function HomeScreen() {
         </Text>
       </View>
 
+      <View style={styles.periodSelector}>
+        <PeriodButton label="Week" period="week" />
+        <PeriodButton label="Month" period="month" />
+        <PeriodButton label="Year" period="year" />
+      </View>
+
       <View style={styles.statsContainer}>
         <View style={styles.totalCard}>
-          <Text style={styles.totalLabel}>Total Expenses</Text>
+          <Text style={styles.totalLabel}>Total Expenses ({selectedPeriod})</Text>
           <Text style={styles.totalAmount}>
             {loading ? "..." : formatCurrency(totalExpenses)}
+          </Text>
+          <Text style={styles.topCategoryLabel}>
+            Top Category: {getTopCategory()}
           </Text>
         </View>
 
@@ -100,22 +183,22 @@ export default function HomeScreen() {
                   >
                     <Text
                       style={{
-                        fontSize: 22,
+                        fontSize: 18,
                         color: "white",
                         fontWeight: "bold",
                       }}
                     >
-                      {loading ? "..." : `${Math.min(100, Math.round((totalExpenses / 10000) * 100))}%`}
+                      {loading ? "..." : formatCurrency(totalExpenses)}
                     </Text>
-                    <Text style={{ fontSize: 14, color: "white" }}>
-                      {totalExpenses > 5000 ? "High" : totalExpenses > 1000 ? "Medium" : "Low"}
+                    <Text style={{ fontSize: 12, color: "white" }}>
+                      {selectedPeriod}
                     </Text>
                   </View>
                 );
               }}
             />
           </View>
-          {renderLegendComponent()}
+          {renderLegendComponent(categoryBreakdown)}
         </View>
       </View>
     </SafeAreaView>
@@ -164,5 +247,41 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "bold",
     color: "#333",
+  },
+  topCategoryLabel: {
+    fontSize: 12,
+    color: "#4f46e5",
+    marginTop: 5,
+    fontWeight: "500",
+  },
+  periodSelector: {
+    flexDirection: "row",
+    justifyContent: "center",
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    backgroundColor: "#fff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#eee",
+  },
+  periodButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: "#f0f0f0",
+    marginHorizontal: 5,
+  },
+  activePeriodButton: {
+    backgroundColor: "#4f46e5",
+  },
+  periodButtonText: {
+    fontSize: 14,
+    color: "#666",
+    fontWeight: "500",
+    marginLeft: 5,
+  },
+  activePeriodText: {
+    color: "#fff",
   },
 });
