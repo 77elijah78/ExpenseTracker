@@ -1,0 +1,62 @@
+import * as SQLite from "expo-sqlite";
+import { getDB } from "./db";
+
+export const addCategoryQuery = async (name: string, icon: string, userId: number) => {
+  const database = await getDB();
+  return database.runAsync(
+    "INSERT INTO categories (name, icon, user_id) VALUES (?, ?, ?)",
+    [name, icon, userId]
+  );
+};
+
+export const getCategoriesQuery = async (userId: number) => {
+  const database = await getDB();
+  return database.getAllAsync("SELECT * FROM categories WHERE user_id = ?", [userId]);
+};
+
+export const addExpenseQuery = async (amount: number, description: string, date: string, categoryId?: number, currency?: string, userId?: number) => {
+  const database = await getDB();
+  return database.runAsync(
+    "INSERT INTO expenses (amount, description, date, category_id, currency, user_id) VALUES (?, ?, ?, ?, ?, ?)",
+    [amount, description, date, categoryId ?? null, currency ?? "USD", userId ?? 1]
+  );
+}
+
+export const getAllExpensesQuery = async (userId: number) => {
+  const database = await getDB();
+  return database.getAllAsync(
+    "SELECT e.*, c.name as category_name FROM expenses e LEFT JOIN categories c ON e.category_id = c.id WHERE e.user_id = ? ORDER BY e.date DESC",
+    [userId]
+  )
+}
+
+export const deleteExpenseQuery = async (expenseId: number) => {
+  const database = await getDB();
+  return database.runAsync("DELETE FROM expenses WHERE id = ?", [expenseId]);
+};
+
+export const getExpenseByIdQuery = async (expenseId: number) => {
+  const database = await getDB();
+  return database.getFirstAsync("SELECT * FROM expenses WHERE id = ?", [expenseId]);
+};
+
+export const updateExpenseQuery = async (expenseId: number, amount: number, description: string, date: string, categoryId?: number, currency?: string) => {
+  const database = await getDB();
+  return database.runAsync(
+    "UPDATE expenses SET amount = ?, description = ?, date = ?, category_id = ?, currency = ? WHERE id = ?",
+    [amount, description, date, categoryId ?? null, currency ?? "USD", expenseId]
+  );
+};
+
+export const getUserByEmailQuery = async (email: string) => {
+  const database = await getDB();
+  return database.getFirstAsync("SELECT * FROM users WHERE email = ?", [email]);
+};
+
+export const createUserQuery = async (name: string, email: string, password: string) => {
+  const database = await getDB();
+  return database.runAsync(
+    "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
+    [name, email, password]
+  );
+};
