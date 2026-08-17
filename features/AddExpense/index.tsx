@@ -4,7 +4,7 @@ import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import DateInputField from "@/components/DateInputField";
 import DescriptionInputField from "@/components/DescriptionInputField";
 import { icons } from "@/constants";
-import { addExpenseQuery, getCategoriesQuery } from "@/database/queries";
+import { addExpenseQuery, addCategoryQuery, getCategoriesQuery } from "@/database/queries";
 import { CategoryType, ExpenseType } from "@/types";
 import React, { useState, useEffect } from "react";
 import {
@@ -17,11 +17,16 @@ import {
   useWindowDimensions,
   Alert,
   ActivityIndicator,
+  Modal,
+  TextInput,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "@/context/AuthContext";
 
 const AddExpense = () => {
   const { height, width } = useWindowDimensions();
+  const { user } = useAuth();
 
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [amount, setAmount] = useState("");
@@ -30,6 +35,8 @@ const AddExpense = () => {
   const [currency, setCurrency] = useState("USD");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [categories, setCategories] = useState<CategoryType[]>([]);
+  const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
 
   const defaultCategories: CategoryType[] = [
     { title: "Travel", icon: icons.travelICon, color: "#FF6B6B" },
@@ -44,7 +51,7 @@ const AddExpense = () => {
 
   const loadCategories = async () => {
     try {
-      const cats = await getCategoriesQuery(1);
+      const cats = await getCategoriesQuery(user?.id || 1);
       if (cats && cats.length > 0) {
         setCategories(cats.map((c: any) => ({ title: c.name, icon: c.icon, color: "#888" })));
       } else {
@@ -52,6 +59,23 @@ const AddExpense = () => {
       }
     } catch (error) {
       setCategories(defaultCategories);
+    }
+  };
+
+  const handleAddCategory = async () => {
+    if (!newCategoryName.trim()) {
+      Alert.alert("Error", "Please enter a category name");
+      return;
+    }
+
+    try {
+      await addCategoryQuery(newCategoryName.trim(), "custom", user?.id || 1);
+      setCategories([...categories, { title: newCategoryName.trim(), icon: icons.addIcon, color: "#888" }]);
+      setNewCategoryName("");
+      setShowAddCategoryModal(false);
+      Alert.alert("Success", "Category added successfully");
+    } catch (error) {
+      Alert.alert("Error", "Failed to add category");
     }
   };
 
@@ -130,13 +154,30 @@ const AddExpense = () => {
         }}
       >
         <FlatList
-          data={categories}
+          data={[...categories, { title: "Add New", icon: null, color: "#4f46e5" }]}
           horizontal={true}
           ItemSeparatorComponent={() => <View style={{ width: 10 }} />}
           showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => item.title}
-          renderItem={({ item }) => {
+          keyExtractor={(item, index) => item.title + index}
+          renderItem={({ item, index }) => {
+            const isLast = index === categories.length;
             const isSelected = item.title === selectedCategory;
+            if (isLast) {
+              return (
+                <TouchableOpacity
+                  onPress={() => setShowAddCategoryModal(true)}
+                  style={[
+                    styles.categoryItem,
+                    { width: width * 0.3, height: height * 0.13, borderStyle: "dashed", borderWidth: 2, borderColor: "#4f46e5" },
+                  ]}
+                >
+                  <Ionicons name="add" size={30} color="#4f46e5" />
+                  <Text style={{ fontSize: 14, fontWeight: "600", color: "#4f46e5", marginTop: 5 }}>
+                    Add Category
+                  </Text>
+                </TouchableOpacity>
+              );
+            }
             return (
               <TouchableOpacity
                 onPress={() => setSelectedCategory(item.title)}
@@ -148,10 +189,13 @@ const AddExpense = () => {
                     : null,
                 ]}
               >
-                <Image
-                  source={item.icon}
-                  style={{ width: 40, height: 40, marginBottom: 10 }}
-                />
+                {item.icon ? (
+                  <Image source={item.icon} style={{ width: 40, height: 40, marginBottom: 10 }} />
+                ) : (
+                  <View style={{ width: 40, height: 40, marginBottom: 10, borderRadius: 20, backgroundColor: "#ddd", justifyContent: "center", alignItems: "center" }}>
+                    <Text style={{ fontSize: 20, color: "#666" }}>{item.title[0]}</Text>
+                  </View>
+                )}
                 <Text
                   style={{
                     fontSize: 16,
@@ -221,6 +265,44 @@ const AddExpense = () => {
           disabled={isSubmitting}
         />
       </View>
+
+      <Modal
+        visible={showAddCategoryModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowAddCategoryModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Add New Category</Text>
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Category name"
+              value={newCategoryName}
+              onChangeText={setNewCategoryName}
+              autoFocus
+            />
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, { backgroundColor: "#f0f0f0" }]}
+                onPress={() => {
+                  setShowAddCategoryModal(false);
+                  setNewCategoryName("");
+                }}
+              >
+                <Text style={[styles.modalButtonText, { color: "#666" }]}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, { backgroundColor: "#4f46e5" }]}
+                onPress={handleAddCategory}
+              >
+                <Text style={[styles.modalButtonText, { color: "#fff" }]}>Add</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
     </SafeAreaView>
   );
 };
@@ -276,6 +358,52 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "rgba(0,0,0,0.3)",
     zIndex: 1000,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.5)",
+  },
+  modalContent: {
+    backgroundColor: "white",
+    borderRadius: 20,
+    padding: 25,
+    width: "85%",
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 20,
+    textAlign: "center",
+  },
+  modalInput: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 10,
+    padding: 15,
+    fontSize: 16,
+    marginBottom: 20,
+  },
+  modalButtons: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  modalButton: {
+    flex: 1,
+    padding: 15,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+  modalButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
   },
 });
 
