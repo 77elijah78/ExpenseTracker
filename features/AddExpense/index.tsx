@@ -4,7 +4,8 @@ import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import DateInputField from "@/components/DateInputField";
 import DescriptionInputField from "@/components/DescriptionInputField";
 import { icons } from "@/constants";
-import { addExpenseQuery, addCategoryQuery, getCategoriesQuery } from "@/database/queries";
+import { addExpenseQuery, addCategoryQuery, getCategoriesQuery, getBudgetQuery } from "@/database/queries";
+import { checkBudgetAlerts } from "@/utils/notifications";
 import { CategoryType, ExpenseType } from "@/types";
 import React, { useState, useEffect } from "react";
 import {
@@ -111,7 +112,15 @@ const AddExpense = () => {
         currency: currency,
       };
 
-      await addExpenseQuery(expense.amount, expense.description, expense.date, undefined, expense.currency, 1);
+      await addExpenseQuery(expense.amount, expense.description, expense.date, undefined, expense.currency, user?.id || 1);
+      
+      const budget = await getBudgetQuery(user?.id || 1);
+      if (budget) {
+        const allExpenses = await (await import("@/database/queries")).getAllExpensesQuery(user?.id || 1);
+        const totalSpent = allExpenses.reduce((sum: number, exp: any) => sum + (exp.amount || 0), 0);
+        await checkBudgetAlerts(totalSpent, budget.amount);
+      }
+      
       Alert.alert("Success", "Expense saved successfully!", [
         { text: "OK", onPress: resetForm }
       ]);
