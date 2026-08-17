@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { getUserByEmailQuery, createUserQuery } from "@/database/queries";
+import { seedDatabase } from "@/database/seed";
 import { UserType } from "@/types";
 
 interface AuthContextType {
@@ -40,6 +41,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return { success: false, error: "User not found. Please sign up first." };
       }
       setUser(found as UserType);
+      await seedDatabase((found as UserType).id || 1);
       return { success: true };
     } catch (error) {
       return { success: false, error: "Sign in failed. Please try again." };
@@ -55,7 +57,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await createUserQuery(name, email, password);
       const newUser = await getUserByEmailQuery(email);
       if (newUser) {
-        setUser(newUser as UserType);
+        const user = newUser as UserType;
+        setUser(user);
+        await seedDatabase(user.id || 1);
       }
       return { success: true };
     } catch (error: any) {
