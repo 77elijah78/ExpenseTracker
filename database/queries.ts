@@ -60,3 +60,21 @@ export const createUserQuery = async (name: string, email: string, password: str
     [name, email, password]
   );
 };
+
+export const setBudgetQuery = async (amount: number, period: string, userId: number) => {
+  const database = await getDB();
+  return database.runAsync(
+    "INSERT OR REPLACE INTO budgets (amount, period, user_id) VALUES (?, ?, ?)",
+    [amount, period, userId]
+  );
+};
+
+export const getBudgetQuery = async (userId: number) => {
+  const database = await getDB();
+  return database.getFirstAsync("SELECT * FROM budgets WHERE user_id = ?", [userId]) as Promise<{ id: number; amount: number; period: string; user_id: number } | null>;
+};
+
+export const deleteBudgetQuery = async (userId: number) => {
+  const database = await getDB();
+  return database.runAsync("DELETE FROM budgets WHERE user_id = ?", [userId]);
+};

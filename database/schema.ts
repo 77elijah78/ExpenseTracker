@@ -42,6 +42,16 @@ export const initializeSchema = async (database: SQLite.SQLiteDatabase) => {
     await database.runAsync(`
         CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(date)
     `);
+
+    await database.runAsync(`
+        CREATE TABLE IF NOT EXISTS budgets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            amount REAL NOT NULL,
+            period TEXT NOT NULL,
+            user_id INTEGER NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+    `);
 };
 
 

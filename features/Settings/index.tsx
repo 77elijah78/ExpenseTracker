@@ -8,17 +8,66 @@ import {
   Alert,
   ScrollView,
   Switch,
+  TextInput,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
+import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery } from "@/database/queries";
+import { useAuth } from "@/context/AuthContext";
 
 const Settings = () => {
   const { height, width } = useWindowDimensions();
+  const { user } = useAuth();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [darkModeEnabled, setDarkModeEnabled] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
+  const [budgetAmount, setBudgetAmount] = useState("");
+  const [budgetPeriod, setBudgetPeriod] = useState("monthly");
+  const [hasBudget, setHasBudget] = useState(false);
+  const [showBudgetForm, setShowBudgetForm] = useState(false);
+
+  const loadBudget = async () => {
+    try {
+      const budget = await getBudgetQuery(user?.id || 1);
+      if (budget) {
+        setBudgetAmount(budget.amount.toString());
+        setBudgetPeriod(budget.period);
+        setHasBudget(true);
+      }
+    } catch (error) {
+      console.error("Error loading budget:", error);
+    }
+  };
+
+  const handleSetBudget = async () => {
+    if (!budgetAmount || parseFloat(budgetAmount) <= 0) {
+      Alert.alert("Error", "Please enter a valid budget amount");
+      return;
+    }
+
+    try {
+      await setBudgetQuery(parseFloat(budgetAmount), budgetPeriod, user?.id || 1);
+      setHasBudget(true);
+      setShowBudgetForm(false);
+      Alert.alert("Success", "Budget set successfully");
+    } catch (error) {
+      Alert.alert("Error", "Failed to set budget");
+    }
+  };
+
+  const handleRemoveBudget = async () => {
+    try {
+      await deleteBudgetQuery(user?.id || 1);
+      setHasBudget(false);
+      setBudgetAmount("");
+      setBudgetPeriod("monthly");
+      Alert.alert("Success", "Budget removed");
+    } catch (error) {
+      Alert.alert("Error", "Failed to remove budget");
+    }
+  };
 
   const handleClearData = () => {
     Alert.alert(
@@ -143,6 +192,97 @@ const Settings = () => {
                 />
               }
             />
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Budget</Text>
+          <View style={styles.sectionContent}>
+            {hasBudget && !showBudgetForm ? (
+              <>
+                <View style={{ padding: 15 }}>
+                  <Text style={{ fontSize: 16, fontWeight: "600", color: "#333" }}>
+                    Current Budget: ${budgetAmount} / {budgetPeriod}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={{ padding: 15, borderTopWidth: 1, borderTopColor: "#f0f0f0", alignItems: "center" }}
+                  onPress={() => setShowBudgetForm(true)}
+                >
+                  <Text style={{ color: "#4f46e5", fontSize: 16 }}>Update Budget</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ padding: 15, borderTopWidth: 1, borderTopColor: "#f0f0f0", alignItems: "center" }}
+                  onPress={handleRemoveBudget}
+                >
+                  <Text style={{ color: "#dc2626", fontSize: 16 }}>Remove Budget</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                {showBudgetForm ? (
+                  <>
+                    <View style={{ padding: 15 }}>
+                      <Text style={{ fontSize: 14, color: "#666", marginBottom: 10 }}>Budget Amount</Text>
+                      <TextInput
+                        style={styles.budgetInput}
+                        placeholder="Enter amount"
+                        keyboardType="numeric"
+                        value={budgetAmount}
+                        onChangeText={setBudgetAmount}
+                      />
+                      <Text style={{ fontSize: 14, color: "#666", marginTop: 15, marginBottom: 10 }}>Period</Text>
+                        <View style={{ flexDirection: "row", gap: 10 }}>
+                          {["weekly", "monthly", "yearly"].map((period) => (
+                            <TouchableOpacity
+                              key={period}
+                              style={[
+                                styles.periodButton,
+                                budgetPeriod === period && styles.activePeriodButton,
+                              ]}
+                              onPress={() => setBudgetPeriod(period)}
+                            >
+                              <Text
+                                style={[
+                                  styles.periodButtonText,
+                                  budgetPeriod === period && styles.activePeriodText,
+                                ]}
+                              >
+                                {period.charAt(0).toUpperCase() + period.slice(1)}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: "row", padding: 15, borderTopWidth: 1, borderTopColor: "#f0f0f0" }}>
+                      <TouchableOpacity
+                        style={[styles.budgetActionButton, { backgroundColor: "#f0f0f0" }]}
+                        onPress={() => {
+                          setShowBudgetForm(false);
+                          setBudgetAmount("");
+                        }}
+                      >
+                        <Text style={{ color: "#666" }}>Cancel</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.budgetActionButton, { backgroundColor: "#4f46e5", marginLeft: 10 }]}
+                        onPress={handleSetBudget}
+                      >
+                        <Text style={{ color: "#fff" }}>Save</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </>
+                ) : (
+                  <TouchableOpacity
+                    style={{ padding: 15, alignItems: "center" }}
+                    onPress={() => setShowBudgetForm(true)}
+                  >
+                    <Ionicons name="add-circle-outline" size={24} color="#4f46e5" />
+                    <Text style={{ color: "#4f46e5", marginTop: 5 }}>Set Budget</Text>
+                  </TouchableOpacity>
+                )}
+              </>
+            )}
           </View>
         </View>
 
@@ -294,6 +434,37 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#888",
     marginBottom: 4,
+  },
+  budgetInput: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 10,
+    padding: 12,
+    fontSize: 16,
+  },
+  periodButton: {
+    flex: 1,
+    padding: 10,
+    borderRadius: 8,
+    backgroundColor: "#f0f0f0",
+    alignItems: "center",
+  },
+  activePeriodButton: {
+    backgroundColor: "#4f46e5",
+  },
+  periodButtonText: {
+    fontSize: 14,
+    color: "#666",
+    textTransform: "capitalize",
+  },
+  activePeriodText: {
+    color: "#fff",
+  },
+  budgetActionButton: {
+    flex: 1,
+    padding: 12,
+    borderRadius: 8,
+    alignItems: "center",
   },
 });
 
