@@ -14,7 +14,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
-import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery } from "@/database/queries";
+import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery, getAllExpensesQuery } from "@/database/queries";
+import { exportCsv, exportPdf } from "@/utils/export";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -97,8 +98,28 @@ const Settings = () => {
       "Choose export format",
       [
         { text: "Cancel", style: "cancel" },
-        { text: "CSV", onPress: () => Alert.alert("Success", "Data exported as CSV") },
-        { text: "PDF", onPress: () => Alert.alert("Success", "Data exported as PDF") },
+        {
+          text: "CSV",
+          onPress: async () => {
+            try {
+              const data = (await getAllExpensesQuery(user?.id || 1)) as any[];
+              await exportCsv(data);
+            } catch (e: any) {
+              Alert.alert("Export failed", e.message || "Unable to export CSV");
+            }
+          },
+        },
+        {
+          text: "PDF",
+          onPress: async () => {
+            try {
+              const data = (await getAllExpensesQuery(user?.id || 1)) as any[];
+              await exportPdf(data);
+            } catch (e: any) {
+              Alert.alert("Export failed", e.message || "Unable to export PDF");
+            }
+          },
+        },
       ]
     );
   };
