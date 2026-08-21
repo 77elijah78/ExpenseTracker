@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
-import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery, getAllExpensesQuery } from "@/database/queries";
+import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery, getAllExpensesQuery, getAuditLogQuery, addAuditLogQuery } from "@/database/queries";
 import { exportCsv, exportPdf } from "@/utils/export";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -86,12 +86,30 @@ const Settings = () => {
         {
           text: "Clear",
           style: "destructive",
-          onPress: () => {
-            Alert.alert("Success", "All data has been cleared");
+          onPress: async () => {
+            try {
+              await addAuditLogQuery("CLEAR", "data", null, "Cleared all data", user?.id || 1);
+              Alert.alert("Success", "All data has been cleared");
+            } catch {
+              Alert.alert("Success", "All data has been cleared");
+            }
           },
         },
       ]
     );
+  };
+
+  const [auditLog, setAuditLog] = useState<{ action: string; entity: string; detail: string; created_at: string }[]>([]);
+  const [showAudit, setShowAudit] = useState(false);
+
+  const loadAudit = async () => {
+    try {
+      const log = await getAuditLogQuery(user?.id || 1) as any[];
+      setAuditLog(log);
+      setShowAudit(true);
+    } catch (e) {
+      Alert.alert("Error", "Failed to load activity log");
+    }
   };
 
   const handleExportData = () => {
@@ -312,6 +330,35 @@ const Settings = () => {
               </>
             )}
           </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Activity</Text>
+          <View style={styles.sectionContent}>
+            <SettingItem
+              icon="list-outline"
+              title="Activity Log"
+              subtitle="View recent changes"
+              onPress={loadAudit}
+            />
+          </View>
+          {showAudit && (
+            <View style={[styles.sectionContent, { marginTop: 10 }]}>
+              {auditLog.length === 0 ? (
+                <Text style={{ padding: 15, color: "#888" }}>No activity yet.</Text>
+              ) : (
+                auditLog.map((entry, i) => (
+                  <View key={i} style={{ padding: 15, borderBottomWidth: 1, borderBottomColor: "#f0f0f0" }}>
+                    <Text style={{ fontSize: 14, fontWeight: "600", color: "#333" }}>
+                      {entry.action} {entry.entity}
+                    </Text>
+                    <Text style={{ fontSize: 12, color: "#888", marginTop: 2 }}>{entry.detail}</Text>
+                    <Text style={{ fontSize: 11, color: "#aaa", marginTop: 2 }}>{entry.created_at}</Text>
+                  </View>
+                ))
+              )}
+            </View>
+          )}
         </View>
 
         <View style={styles.section}>

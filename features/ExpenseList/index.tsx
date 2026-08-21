@@ -14,16 +14,18 @@ import {
   Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { getAllExpensesQuery, deleteExpenseQuery, updateExpenseQuery } from "@/database/queries";
+import { getAllExpensesQuery, deleteExpenseQuery, updateExpenseQuery, addAuditLogQuery } from "@/database/queries";
 import { ExpenseType } from "@/types";
 import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
+import { useAuth } from "@/context/AuthContext";
 import { useAppTheme } from "@/theme/useAppTheme";
 
 const ExpenseList = () => {
   const { height, width } = useWindowDimensions();
   const theme = useAppTheme();
+  const { user } = useAuth();
   const [expenses, setExpenses] = useState<ExpenseType[]>([]);
   const [filteredExpenses, setFilteredExpenses] = useState<ExpenseType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,6 +71,7 @@ const ExpenseList = () => {
       );
       setEditingExpense(null);
       await loadExpenses();
+      await addAuditLogQuery("UPDATE", "expense", editingExpense.id, `Updated to ${editAmount} ${editCurrency}`, user?.id || 1);
       Alert.alert("Success", "Expense updated");
     } catch (error) {
       Alert.alert("Error", "Failed to update expense");
@@ -77,7 +80,7 @@ const ExpenseList = () => {
 
   const loadExpenses = async () => {
     try {
-      const data = await getAllExpensesQuery(1) as ExpenseType[];
+      const data = await getAllExpensesQuery(user?.id || 1) as ExpenseType[];
       const sorted = data.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       setExpenses(sorted);
       const uniqueCategories = [...new Set(sorted.map(exp => exp.category).filter(Boolean))] as string[];
@@ -147,6 +150,7 @@ const ExpenseList = () => {
         onPress: async () => {
           try {
             await deleteExpenseQuery(id);
+            await addAuditLogQuery("DELETE", "expense", id, "Deleted expense", user?.id || 1);
             setExpenses((prev) => prev.filter((exp) => exp.id !== id));
             Alert.alert("Success", "Expense deleted successfully");
           } catch (error) {
