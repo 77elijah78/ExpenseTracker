@@ -13,9 +13,11 @@ import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
 import { useAuth } from "@/context/AuthContext";
+import { useAppTheme } from "@/theme/useAppTheme";
 
 export default function ProfileScreen() {
   const { height, width } = useWindowDimensions();
+  const theme = useAppTheme();
   const { user, logout } = useAuth();
 
   const handleLogout = () => {
@@ -76,10 +78,10 @@ export default function ProfileScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.header, { height: height * 0.09 }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={[styles.header, { height: height * 0.09, backgroundColor: theme.header }]}>
         <CustomDrawerToggle />
-        <Text style={styles.headerTitle}>Profile</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>Profile</Text>
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>

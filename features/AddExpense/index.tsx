@@ -24,9 +24,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/context/AuthContext";
+import { useAppTheme } from "@/theme/useAppTheme";
 
 const AddExpense = () => {
   const { height, width } = useWindowDimensions();
+  const theme = useAppTheme();
   const { user } = useAuth();
 
   const [selectedCategory, setSelectedCategory] = useState<string>("");
@@ -133,8 +135,8 @@ const AddExpense = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.mainContainer, { height, width }]}>
-      <View style={[styles.header, { height: height * 0.09 }]}>
+    <SafeAreaView style={[styles.mainContainer, { height, width, backgroundColor: theme.background }]}>
+      <View style={[styles.header, { height: height * 0.09, backgroundColor: theme.header }]}>
         <CustomDrawerToggle />
         <Text
           style={{
@@ -142,6 +144,7 @@ const AddExpense = () => {
             fontWeight: "bold",
             marginHorizontal: 40,
             marginTop: 5,
+            color: theme.text,
           }}
         >
           Add Expense
@@ -221,7 +224,7 @@ const AddExpense = () => {
       </View>
 
       <View style={styles.formContainer}>
-        <Text style={styles.formLabel}>Amount</Text>
+        <Text style={[styles.formLabel, { color: theme.text }]}>Amount</Text>
         <AmountInputField
           value={amount}
           onAmountChange={setAmount}
@@ -229,13 +232,13 @@ const AddExpense = () => {
           onCurrencyChange={setCurrency}
         />
 
-        <Text style={styles.formLabel}>Date</Text>
+        <Text style={[styles.formLabel, { color: theme.text }]}>Date</Text>
         <DateInputField
           value={date}
           onDateChange={setDate}
         />
 
-        <Text style={styles.formLabel}>Description</Text>
+        <Text style={[styles.formLabel, { color: theme.text }]}>Description</Text>
         <DescriptionInputField
           value={description}
           onDescriptionChange={setDescription}

@@ -6,11 +6,13 @@ import { PieChart } from "react-native-gifted-charts";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getAllExpensesQuery } from "@/database/queries";
 import { Ionicons } from "@expo/vector-icons";
+import { useAppTheme } from "@/theme/useAppTheme";
 
 type PeriodType = "week" | "month" | "year";
 
 export default function HomeScreen() {
   const { height, width } = useWindowDimensions();
+  const theme = useAppTheme();
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [loading, setLoading] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodType>("month");
@@ -121,8 +123,8 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.header, { height: height * 0.09 }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={[styles.header, { height: height * 0.09, backgroundColor: theme.header }]}>
         <CustomDrawerToggle />
         <Text
           style={{
@@ -130,22 +132,23 @@ export default function HomeScreen() {
             fontWeight: "bold",
             marginHorizontal: 40,
             marginTop: 5,
+            color: theme.text,
           }}
         >
           Home
         </Text>
       </View>
 
-      <View style={styles.periodSelector}>
+      <View style={[styles.periodSelector, { backgroundColor: theme.header, borderBottomColor: theme.border }]}>
         <PeriodButton label="Week" period="week" />
         <PeriodButton label="Month" period="month" />
         <PeriodButton label="Year" period="year" />
       </View>
 
       <View style={styles.statsContainer}>
-        <View style={styles.totalCard}>
-          <Text style={styles.totalLabel}>Total Expenses ({selectedPeriod})</Text>
-          <Text style={styles.totalAmount}>
+        <View style={[styles.totalCard, { backgroundColor: theme.surface }]}>
+          <Text style={[styles.totalLabel, { color: theme.textMuted }]}>Total Expenses ({selectedPeriod})</Text>
+          <Text style={[styles.totalAmount, { color: theme.text }]}>
             {loading ? "..." : formatCurrency(totalExpenses)}
           </Text>
           <Text style={styles.topCategoryLabel}>

@@ -18,11 +18,13 @@ import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery, getAllExpensesQuery 
 import { exportCsv, exportPdf } from "@/utils/export";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useAppTheme } from "@/theme/useAppTheme";
 
 const Settings = () => {
   const { height, width } = useWindowDimensions();
   const { user } = useAuth();
   const { isDark, themeMode, setThemeMode } = useTheme();
+  const theme = useAppTheme();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [budgetAmount, setBudgetAmount] = useState("");
@@ -172,10 +174,10 @@ const Settings = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.header, { height: height * 0.09 }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={[styles.header, { height: height * 0.09, backgroundColor: theme.header }]}>
         <CustomDrawerToggle />
-        <Text style={styles.headerTitle}>Settings</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>Settings</Text>
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>

@@ -19,9 +19,11 @@ import { ExpenseType } from "@/types";
 import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
+import { useAppTheme } from "@/theme/useAppTheme";
 
 const ExpenseList = () => {
   const { height, width } = useWindowDimensions();
+  const theme = useAppTheme();
   const [expenses, setExpenses] = useState<ExpenseType[]>([]);
   const [filteredExpenses, setFilteredExpenses] = useState<ExpenseType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -268,10 +270,10 @@ const ExpenseList = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={[styles.header, { height: height * 0.09 }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <View style={[styles.header, { height: height * 0.09, backgroundColor: theme.header }]}>
         <CustomDrawerToggle />
-        <Text style={styles.headerTitle}>Expenses</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>Expenses</Text>
       </View>
 
       <View style={styles.searchContainer}>

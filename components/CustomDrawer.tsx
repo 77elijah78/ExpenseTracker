@@ -1,6 +1,7 @@
 import { icons } from "@/constants";
 import { DrawerContentScrollView, DrawerItem } from "@react-navigation/drawer";
 import { Image, StyleSheet, View, Text } from "react-native";
+import { useAppTheme } from "@/theme/useAppTheme";
 
 type CustomDrawerProps = {
   navigation: any;
@@ -8,10 +9,11 @@ type CustomDrawerProps = {
 };
 
 export default function CustomDrawer(props: CustomDrawerProps) {
+  const theme = useAppTheme();
   const currentRoute = props.state?.routeNames?.[props.state?.index];
 
   return (
-    <DrawerContentScrollView {...props} contentContainerStyle={styles.drawerContainer}>
+    <DrawerContentScrollView {...props} contentContainerStyle={[styles.drawerContainer, { backgroundColor: theme.background }]}>
       <View>
         <View style={styles.userInfo}>
           <View style={styles.avatar}>
