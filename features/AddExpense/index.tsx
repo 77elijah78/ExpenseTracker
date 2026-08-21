@@ -21,6 +21,7 @@ import {
   Modal,
   TextInput,
   ScrollView,
+  Switch,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -42,6 +43,7 @@ const AddExpense = () => {
   const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [merchantSuggestions, setMerchantSuggestions] = useState<string[]>([]);
+  const [isRecurring, setIsRecurring] = useState(false);
 
   useEffect(() => {
     loadCategories();
@@ -104,6 +106,7 @@ const AddExpense = () => {
     setDate("");
     setSelectedCategory("");
     setCurrency("USD");
+    setIsRecurring(false);
   };
 
   const handleSave = async () => {
@@ -130,7 +133,16 @@ const AddExpense = () => {
         currency: currency,
       };
 
-      await addExpenseQuery(expense.amount, expense.description, expense.date, undefined, expense.currency, user?.id || 1);
+      await addExpenseQuery(
+        expense.amount,
+        expense.description,
+        expense.date,
+        undefined,
+        expense.currency,
+        user?.id || 1,
+        isRecurring,
+        isRecurring ? "monthly" : null
+      );
       
       const budget = await getBudgetQuery(user?.id || 1);
       if (budget) {
@@ -274,6 +286,15 @@ const AddExpense = () => {
             </ScrollView>
           </View>
         )}
+
+        <View style={styles.recurringRow}>
+          <Text style={[styles.formLabel, { color: theme.text, marginBottom: 0 }]}>Recurring monthly</Text>
+          <Switch
+            value={isRecurring}
+            onValueChange={setIsRecurring}
+            trackColor={{ false: "#ccc", true: "#4f46e5" }}
+          />
+        </View>
       </View>
 
       <View
@@ -462,6 +483,13 @@ const styles = StyleSheet.create({
   suggestionChipText: {
     fontSize: 13,
     color: "#4f46e5",
+  },
+  recurringRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 12,
+    marginHorizontal: 15,
   },
 });
 

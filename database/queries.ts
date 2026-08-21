@@ -14,11 +14,20 @@ export const getCategoriesQuery = async (userId: number) => {
   return database.getAllAsync("SELECT * FROM categories WHERE user_id = ?", [userId]);
 };
 
-export const addExpenseQuery = async (amount: number, description: string, date: string, categoryId?: number, currency?: string, userId?: number) => {
+export const addExpenseQuery = async (
+  amount: number,
+  description: string,
+  date: string,
+  categoryId?: number,
+  currency?: string,
+  userId?: number,
+  isRecurring?: boolean,
+  recurrence?: string | null
+) => {
   const database = await getDB();
   return database.runAsync(
-    "INSERT INTO expenses (amount, description, date, category_id, currency, user_id) VALUES (?, ?, ?, ?, ?, ?)",
-    [amount, description, date, categoryId ?? null, currency ?? "USD", userId ?? 1]
+    "INSERT INTO expenses (amount, description, date, category_id, currency, user_id, is_recurring, recurrence) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    [amount, description, date, categoryId ?? null, currency ?? "USD", userId ?? 1, isRecurring ? 1 : 0, recurrence ?? null]
   );
 }
 
