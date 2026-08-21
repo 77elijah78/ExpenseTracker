@@ -160,3 +160,12 @@ export const getRecurringExpensesQuery = async (userId: number) => {
     [userId]
   );
 };
+
+export const getMerchantSuggestionsQuery = async (userId: number) => {
+  const database = await getDB();
+  const rows = await database.getAllAsync(
+    "SELECT DISTINCT description FROM expenses WHERE user_id = ? AND description IS NOT NULL ORDER BY date DESC LIMIT 20",
+    [userId]
+  ) as { description: string }[];
+  return rows.map((r) => r.description).filter(Boolean);
+};

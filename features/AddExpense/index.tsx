@@ -4,7 +4,7 @@ import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import DateInputField from "@/components/DateInputField";
 import DescriptionInputField from "@/components/DescriptionInputField";
 import { icons } from "@/constants";
-import { addExpenseQuery, addCategoryQuery, getCategoriesQuery, getBudgetQuery } from "@/database/queries";
+import { addExpenseQuery, addCategoryQuery, getCategoriesQuery, getBudgetQuery, getMerchantSuggestionsQuery } from "@/database/queries";
 import { checkBudgetAlerts } from "@/utils/notifications";
 import { CategoryType, ExpenseType } from "@/types";
 import React, { useState, useEffect } from "react";
@@ -20,6 +20,7 @@ import {
   ActivityIndicator,
   Modal,
   TextInput,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -40,6 +41,21 @@ const AddExpense = () => {
   const [categories, setCategories] = useState<CategoryType[]>([]);
   const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [merchantSuggestions, setMerchantSuggestions] = useState<string[]>([]);
+
+  useEffect(() => {
+    loadCategories();
+    loadMerchants();
+  }, []);
+
+  const loadMerchants = async () => {
+    try {
+      const list = await getMerchantSuggestionsQuery(user?.id || 1);
+      setMerchantSuggestions(list);
+    } catch {
+      // suggestions optional
+    }
+  };
 
   const defaultCategories: CategoryType[] = [
     { title: "Travel", icon: icons.travelICon, color: "#FF6B6B" },
@@ -243,6 +259,21 @@ const AddExpense = () => {
           value={description}
           onDescriptionChange={setDescription}
         />
+        {merchantSuggestions.length > 0 && (
+          <View style={styles.suggestionRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {merchantSuggestions.map((s, i) => (
+                <TouchableOpacity
+                  key={i}
+                  style={styles.suggestionChip}
+                  onPress={() => setDescription(s)}
+                >
+                  <Text style={styles.suggestionChipText} numberOfLines={1}>{s}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        )}
       </View>
 
       <View
@@ -416,6 +447,21 @@ const styles = StyleSheet.create({
   modalButtonText: {
     fontSize: 16,
     fontWeight: "600",
+  },
+  suggestionRow: {
+    marginTop: 10,
+  },
+  suggestionChip: {
+    backgroundColor: "#eef2ff",
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    marginRight: 8,
+    maxWidth: 160,
+  },
+  suggestionChipText: {
+    fontSize: 13,
+    color: "#4f46e5",
   },
 });
 
