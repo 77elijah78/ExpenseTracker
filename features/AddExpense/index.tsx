@@ -6,6 +6,7 @@ import DescriptionInputField from "@/components/DescriptionInputField";
 import { icons } from "@/constants";
 import { addExpenseQuery, addCategoryQuery, getCategoriesQuery, getBudgetQuery, getMerchantSuggestionsQuery } from "@/database/queries";
 import { checkBudgetAlerts } from "@/utils/notifications";
+import { recordActivity } from "@/utils/streak";
 import { CategoryType, ExpenseType } from "@/types";
 import React, { useState, useEffect } from "react";
 import {
@@ -143,7 +144,9 @@ const AddExpense = () => {
         isRecurring,
         isRecurring ? "monthly" : null
       );
-      
+
+      await recordActivity(user?.id || 1);
+
       const budget = await getBudgetQuery(user?.id || 1);
       if (budget) {
         const allExpenses = await (await import("@/database/queries")).getAllExpensesQuery(user?.id || 1);

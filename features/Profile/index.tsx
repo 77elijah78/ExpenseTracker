@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   StyleSheet,
   Text,
@@ -19,6 +19,19 @@ export default function ProfileScreen() {
   const { height, width } = useWindowDimensions();
   const theme = useAppTheme();
   const { user, logout } = useAuth();
+  const [streak, setStreak] = useState<{ current: number; longest: number }>({ current: 0, longest: 0 });
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { getStreakQuery } = await import("@/database/queries");
+        const s = await getStreakQuery(user?.id || 1);
+        if (s) setStreak({ current: s.current_streak, longest: s.longest_streak });
+      } catch {
+        // ignore
+      }
+    })();
+  }, [user]);
 
   const handleLogout = () => {
     Alert.alert(
@@ -93,6 +106,14 @@ export default function ProfileScreen() {
           </View>
           <Text style={styles.profileName}>{user?.name || "User"}</Text>
           <Text style={styles.profileEmail}>{user?.email || "user@example.com"}</Text>
+        </View>
+
+        <View style={[styles.streakCard, { backgroundColor: theme.surface }]}>
+          <Ionicons name="flame" size={28} color="#f59e0b" />
+          <View style={{ marginLeft: 12 }}>
+            <Text style={[styles.streakValue, { color: theme.text }]}>{streak.current} day{streak.current === 1 ? "" : "s"}</Text>
+            <Text style={[styles.streakLabel, { color: theme.textMuted }]}>Logging streak · best {streak.longest}</Text>
+          </View>
         </View>
 
         <View style={styles.statsRow}>
@@ -231,6 +252,23 @@ const styles = StyleSheet.create({
   profileEmail: {
     fontSize: 14,
     color: "#888",
+  },
+  streakCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 15,
+    marginTop: 15,
+    padding: 16,
+    borderRadius: 14,
+    elevation: 2,
+  },
+  streakValue: {
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+  streakLabel: {
+    fontSize: 13,
+    marginTop: 2,
   },
   statsRow: {
     flexDirection: "row",
