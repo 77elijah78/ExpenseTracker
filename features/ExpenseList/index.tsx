@@ -11,9 +11,10 @@ import {
   RefreshControl,
   TextInput,
   ScrollView,
+  Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { getAllExpensesQuery, deleteExpenseQuery } from "@/database/queries";
+import { getAllExpensesQuery, deleteExpenseQuery, updateExpenseQuery } from "@/database/queries";
 import { ExpenseType } from "@/types";
 import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
@@ -29,6 +30,48 @@ const ExpenseList = () => {
   const [selectedFilter, setSelectedFilter] = useState<"all" | "today" | "week" | "month">("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [categories, setCategories] = useState<string[]>([]);
+  const [editingExpense, setEditingExpense] = useState<ExpenseType | null>(null);
+  const [editAmount, setEditAmount] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editDate, setEditDate] = useState("");
+  const [editCategory, setEditCategory] = useState("");
+  const [editCurrency, setEditCurrency] = useState("USD");
+
+  const openEdit = (item: ExpenseType) => {
+    setEditingExpense(item);
+    setEditAmount(item.amount?.toString() || "");
+    setEditDescription(item.description || "");
+    setEditDate(item.date || "");
+    setEditCategory(item.category || "");
+    setEditCurrency(item.currency || "USD");
+  };
+
+  const handleUpdate = async () => {
+    if (!editingExpense?.id) return;
+    if (!editAmount || parseFloat(editAmount) <= 0) {
+      Alert.alert("Error", "Please enter a valid amount");
+      return;
+    }
+    if (!editDescription.trim()) {
+      Alert.alert("Error", "Please enter a description");
+      return;
+    }
+    try {
+      await updateExpenseQuery(
+        editingExpense.id,
+        parseFloat(editAmount),
+        editDescription.trim(),
+        editDate,
+        undefined,
+        editCurrency
+      );
+      setEditingExpense(null);
+      await loadExpenses();
+      Alert.alert("Success", "Expense updated");
+    } catch (error) {
+      Alert.alert("Error", "Failed to update expense");
+    }
+  };
 
   const loadExpenses = async () => {
     try {
@@ -174,7 +217,7 @@ const ExpenseList = () => {
       <View style={styles.expenseFooter}>
         <TouchableOpacity
           style={styles.actionButton}
-          onPress={() => Alert.alert("Info", "Edit feature coming soon!")}
+          onPress={() => openEdit(item)}
         >
           <Ionicons name="pencil-outline" size={18} color="#4f46e5" />
           <Text style={styles.actionButtonText}>Edit</Text>
@@ -315,6 +358,58 @@ const ExpenseList = () => {
           ListEmptyComponent={renderEmptyState}
         />
       )}
+
+      <Modal
+        visible={!!editingExpense}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setEditingExpense(null)}
+      >
+        <View style={styles.editModalOverlay}>
+          <View style={styles.editModalContent}>
+            <Text style={styles.editModalTitle}>Edit Expense</Text>
+
+            <Text style={styles.editModalLabel}>Amount</Text>
+            <TextInput
+              style={styles.editModalInput}
+              keyboardType="numeric"
+              value={editAmount}
+              onChangeText={setEditAmount}
+            />
+
+            <Text style={styles.editModalLabel}>Date (YYYY-MM-DD)</Text>
+            <TextInput
+              style={styles.editModalInput}
+              value={editDate}
+              onChangeText={setEditDate}
+              placeholder="YYYY-MM-DD"
+            />
+
+            <Text style={styles.editModalLabel}>Description</Text>
+            <TextInput
+              style={[styles.editModalInput, { height: 80, textAlignVertical: "top" }]}
+              multiline
+              value={editDescription}
+              onChangeText={setEditDescription}
+            />
+
+            <View style={styles.editModalButtons}>
+              <TouchableOpacity
+                style={[styles.editModalButton, { backgroundColor: "#f0f0f0" }]}
+                onPress={() => setEditingExpense(null)}
+              >
+                <Text style={{ color: "#666" }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.editModalButton, { backgroundColor: "#4f46e5", marginLeft: 10 }]}
+                onPress={handleUpdate}
+              >
+                <Text style={{ color: "#fff" }}>Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -517,6 +612,52 @@ const styles = StyleSheet.create({
   },
   activeCategoryFilterText: {
     color: "#fff",
+  },
+  editModalOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.5)",
+  },
+  editModalContent: {
+    backgroundColor: "white",
+    borderRadius: 20,
+    padding: 25,
+    width: "85%",
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  },
+  editModalTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 20,
+    textAlign: "center",
+  },
+  editModalLabel: {
+    fontSize: 14,
+    color: "#666",
+    marginBottom: 6,
+    marginTop: 12,
+  },
+  editModalInput: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 10,
+    padding: 12,
+    fontSize: 16,
+  },
+  editModalButtons: {
+    flexDirection: "row",
+    marginTop: 20,
+  },
+  editModalButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
   },
 });
 
