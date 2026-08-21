@@ -92,6 +92,17 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           )}
         />
         <DrawerItem
+          label="Monthly Wrap"
+          onPress={() => props.navigation.navigate("MonthlyWrap")}
+          style={[
+            styles.drawerItem,
+            currentRoute === "MonthlyWrap" && styles.activeDrawerItem,
+          ]}
+          icon={() => (
+            <Image source={icons.addIcon} style={{ width: 24, height: 24 }} />
+          )}
+        />
+        <DrawerItem
           label="Settings"
           onPress={() => props.navigation.navigate("Settings")}
           style={[

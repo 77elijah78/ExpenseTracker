@@ -25,6 +25,7 @@ export default function RootLayout() {
             <Drawer.Screen name="Profile" options={{drawerLabel: "Profile"}}/>
             <Drawer.Screen name="Subscriptions" options={{drawerLabel: "Subscriptions"}}/>
             <Drawer.Screen name="SavingsGoals" options={{drawerLabel: "Savings Goals"}}/>
+            <Drawer.Screen name="MonthlyWrap" options={{drawerLabel: "Monthly Wrap"}}/>
             <Drawer.Screen name="Settings" options={{drawerLabel: "Settings"}}/>
         </Drawer>
 
