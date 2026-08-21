@@ -78,3 +78,85 @@ export const deleteBudgetQuery = async (userId: number) => {
   const database = await getDB();
   return database.runAsync("DELETE FROM budgets WHERE user_id = ?", [userId]);
 };
+
+// ---- Savings goals ----
+export const addSavingsGoalQuery = async (name: string, target: number, userId: number) => {
+  const database = await getDB();
+  return database.runAsync(
+    "INSERT INTO savings_goals (name, target_amount, user_id) VALUES (?, ?, ?)",
+    [name, target, userId]
+  );
+};
+
+export const getSavingsGoalsQuery = async (userId: number) => {
+  const database = await getDB();
+  return database.getAllAsync("SELECT * FROM savings_goals WHERE user_id = ? ORDER BY id DESC", [userId]);
+};
+
+export const contributeGoalQuery = async (goalId: number, amount: number) => {
+  const database = await getDB();
+  return database.runAsync(
+    "UPDATE savings_goals SET current_amount = current_amount + ? WHERE id = ?",
+    [amount, goalId]
+  );
+};
+
+export const deleteGoalQuery = async (goalId: number) => {
+  const database = await getDB();
+  return database.runAsync("DELETE FROM savings_goals WHERE id = ?", [goalId]);
+};
+
+// ---- Audit log ----
+export const addAuditLogQuery = async (
+  action: string,
+  entity: string,
+  entityId: number | null,
+  detail: string,
+  userId: number
+) => {
+  const database = await getDB();
+  return database.runAsync(
+    "INSERT INTO audit_log (action, entity, entity_id, detail, user_id) VALUES (?, ?, ?, ?, ?)",
+    [action, entity, entityId, detail, userId]
+  );
+};
+
+export const getAuditLogQuery = async (userId: number) => {
+  const database = await getDB();
+  return database.getAllAsync(
+    "SELECT * FROM audit_log WHERE user_id = ? ORDER BY id DESC LIMIT 50",
+    [userId]
+  );
+};
+
+// ---- Streaks ----
+export const getStreakQuery = async (userId: number) => {
+  const database = await getDB();
+  return database.getFirstAsync("SELECT * FROM streaks WHERE user_id = ?", [userId]) as Promise<{
+    current_streak: number;
+    longest_streak: number;
+    last_logged_date: string | null;
+  } | null>;
+};
+
+export const updateStreakQuery = async (userId: number, streak: number, longest: number, lastDate: string) => {
+  const database = await getDB();
+  return database.runAsync(
+    `INSERT INTO streaks (user_id, current_streak, longest_streak, last_logged_date)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET
+       current_streak = excluded.current_streak,
+       longest_streak = excluded.longest_streak,
+       last_logged_date = excluded.last_logged_date`,
+    [userId, streak, longest, lastDate]
+  );
+};
+
+// ---- Recurring expenses ----
+export const getRecurringExpensesQuery = async (userId: number) => {
+  const database = await getDB();
+  return database.getAllAsync(
+    "SELECT * FROM expenses WHERE user_id = ? AND is_recurring = 1 ORDER BY next_due ASC",
+    [userId]
+  );
+};
