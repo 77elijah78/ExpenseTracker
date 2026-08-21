@@ -1,7 +1,28 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import * as Print from "expo-print";
+import { getDB } from "@/database/db";
 import { ExpenseType } from "@/types";
+
+export const backupDatabase = async (userId: number) => {
+  const database = await getDB();
+  const [expenses, categories, budgets, goals] = await Promise.all([
+    database.getAllAsync("SELECT * FROM expenses WHERE user_id = ?", [userId]),
+    database.getAllAsync("SELECT * FROM categories WHERE user_id = ?", [userId]),
+    database.getAllAsync("SELECT * FROM budgets WHERE user_id = ?", [userId]),
+    database.getAllAsync("SELECT * FROM savings_goals WHERE user_id = ?", [userId]),
+  ]);
+
+  const payload = JSON.stringify(
+    { version: 1, exportedAt: new Date().toISOString(), expenses, categories, budgets, goals },
+    null,
+    2
+  );
+
+  const uri = FileSystem.documentDirectory + `expense_backup_${Date.now()}.json`;
+  await FileSystem.writeAsStringAsync(uri, payload, { encoding: FileSystem.EncodingType.UTF8 });
+  await Sharing.shareAsync(uri, { mimeType: "application/json", dialogTitle: "Backup Expenses" });
+};
 
 const formatCurrency = (amount: number, currency: string = "USD") => {
   try {

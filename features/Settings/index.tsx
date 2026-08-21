@@ -15,7 +15,7 @@ import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
 import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery, getAllExpensesQuery, getAuditLogQuery, addAuditLogQuery } from "@/database/queries";
-import { exportCsv, exportPdf } from "@/utils/export";
+import { exportCsv, exportPdf, backupDatabase } from "@/utils/export";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppTheme } from "@/theme/useAppTheme";
@@ -361,12 +361,24 @@ const Settings = () => {
           )}
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Data Management</Text>
-          <View style={styles.sectionContent}>
-            <SettingItem
-              icon="download-outline"
-              title="Export Data"
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Data Management</Text>
+            <View style={styles.sectionContent}>
+              <SettingItem
+                icon="cloud-download-outline"
+                title="Back Up Data"
+                subtitle="Export a local backup file"
+                onPress={async () => {
+                  try {
+                    await backupDatabase(user?.id || 1);
+                  } catch (e: any) {
+                    Alert.alert("Backup failed", e.message || "Unable to back up");
+                  }
+                }}
+              />
+              <SettingItem
+                icon="download-outline"
+                title="Export Data"
               subtitle="Export expenses to CSV or PDF"
               onPress={handleExportData}
             />
