@@ -174,35 +174,68 @@ typed props end-to-end, loading/error states everywhere, incremental commits.
 
 | Feature | Status | Location |
 |---------|--------|----------|
-| Email/password auth (local) | ✅ | AuthContext + queries |
+| Email/password auth (local, **bcrypt-hashed**) | ✅ | AuthContext + utils/crypto |
 | Route guarding | ✅ | useAuthGuard |
 | Add expense (amount/currency/date/category/desc) | ✅ | AddExpense |
-| Edit expense | ⚠️ Stub ("coming soon") | ExpenseList |
+| Edit expense | ✅ | ExpenseList (inline modal) |
 | Delete expense | ✅ | ExpenseList |
 | Category CRUD | ✅ (add only) | AddExpense + seed |
 | Search + date + category filters | ✅ | ExpenseList |
 | Budgets (week/month/year) | ✅ | Settings + schema |
-| Budget notifications | ✅ | utils/notifications |
+| Budget notifications (75/90/100%) | ✅ | utils/notifications |
 | Analytics (pie, period toggle) | ✅ | Home |
 | Profile + logout | ✅ | Profile |
-| Light/Dark/Auto theme | ✅ (context; not applied to all styles) | ThemeContext |
-| Data export (CSV/PDF) | ⚠️ Stub (alert only) | Settings |
-| Cloud sync | ❌ | Roadmap |
-| Receipt OCR | ❌ | Roadmap |
-| Encryption at rest | ❌ | Roadmap (critical) |
+| Light/Dark/Auto theme (applied app-wide) | ✅ | ThemeContext + theme/* |
+| Data export (CSV/PDF) | ✅ | utils/export + Settings |
+| Local full DB backup (JSON) | ✅ (partial) | utils/export |
+| Recurring expenses + **Subscription tracker** | ✅ | AddExpense + features/Subscriptions |
+| **Savings goals / sinking funds** | ✅ | features/SavingsGoals |
+| **Audit log / Activity viewer** | ✅ | audit_log + Settings |
+| **Logging streaks** | ✅ | utils/streak + Profile |
+| **Merchant autocomplete** | ✅ | AddExpense |
+| **Monthly money wrap** | ✅ | features/MonthlyWrap |
+| Cloud sync | ❌ (backend) | Roadmap |
+| Receipt OCR | ❌ (backend/ML) | Roadmap |
+| SQLCipher encryption at rest | ❌ | Roadmap (critical) |
+| Voice/assistant shortcuts | ❌ (platform) | Roadmap |
+| Home-screen widgets | ❌ (platform) | Roadmap |
+| Email/SMS receipt forwarding | ❌ (backend) | Roadmap |
+| Shared wallets / split | ❌ (backend) | Roadmap |
+| NL query (LLM) | ❌ (backend) | Roadmap |
 
 ---
 
-## 6. Known Gaps (must-fix before launch)
+## 6. Known Gaps (remaining)
 
-1. **Passwords stored in plaintext** — `createUserQuery` inserts raw passwords.
-   Must hash (bcrypt/Argon2) before v1.
-2. **Edit expense not implemented** — only delete + stub alert.
-3. **Export is a stub** — alerts only, no real CSV/PDF generation.
-4. **Theme not applied globally** — only toggled in Settings; no dynamic styling.
-5. **`npm audit` shows 49 vulnerabilities** — run `npm audit fix`, bump deps.
-6. **No tests** — zero unit/integration/E2E coverage.
-7. **No backend/sync** — single-device only.
+> Resolved since first draft: passwords are now **bcrypt-hashed**; Edit expense, CSV/PDF export, and global theme are **implemented**. Remaining:
+
+1. **SQLCipher encryption at rest** — DB still plaintext on disk; hash alone isn't enough.
+2. **`npm audit` shows vulnerabilities** — run `npm audit fix`, bump deps.
+3. **No tests** — zero unit/integration/E2E coverage.
+4. **No backend/sync** — single-device only (blocks cloud backup, shared wallets, voice, widgets, OCR, LLM query).
+5. **Edit uses a simplified modal** — does not yet re-pick category from dropdown (category_id not updated on edit).
+6. **Theme tokens applied to primary surfaces** — deep component trees (charts, inputs) still use a few hard-coded colors.
+
+---
+
+## 6b. Feature-Addition Batch (post-analysis)
+
+The following high-value features were added as self-contained modules (each a new
+`features/<Name>` + route + drawer entry, following the integration contract):
+
+| # | Feature | Commit | Notes |
+|---|---------|--------|-------|
+| 4 | Merchant autocomplete | `8ecdbf3` | History chips in AddExpense |
+| 5 | Subscription tracker | `92c6c69` | `features/Subscriptions` + recurring toggle in AddExpense |
+| 6 | Savings goals / sinking funds | `a28a051` | `features/SavingsGoals` with progress |
+| 8 | Recurring expenses / bills | `92c6c69` | `is_recurring` flag + due tracking |
+| 12 | Monthly money wrap | `049c57b` | `features/MonthlyWrap` summary |
+| 14 | Logging streaks | `656db11` | `utils/streak.ts` + Profile card |
+| 15 | Local DB backup | `ea80da4` | JSON export of all tables (cloud sync still backend) |
+| 16 | Audit log + Activity viewer | `bbc9db5` | `audit_log` table + Settings viewer |
+
+**Backend/platform-required (noted, not faked):** #1 widgets, #2 voice/assistant,
+#3 email/SMS forwarding, #11 LLM natural-language, #13 shared wallets, full cloud backup.
 
 ---
 
@@ -266,6 +299,17 @@ npm audit fix              # address dependency vulnerabilities
 ## 10. Git History (consolidated)
 
 ```
+049c57b feat: monthly money wrap summary (12)
+ea80da4 feat: local full data backup (15 partial)
+656db11 feat: logging streaks + activity engagement (14)
+a28a051 feat: savings goals / sinking funds (6)
+92c6c69 feat: subscription tracker + recurring expenses (5,8)
+8ecdbf3 feat: merchant autocomplete suggestions (4)
+bbc9db5 feat: audit log + activity viewer (16)
+3a9e2b5 feat: apply global theme to screens (B3)
+aa3d7d6 feat: implement real CSV/PDF export (B2)
+c9257c8 feat: implement edit expense (B1)
+f35cf4d security: hash passwords with bcrypt (A1)
 d587e8d docs: update README with project features and structure      [R22]
 2a5708e feat: add budget alert notifications                          [R21]
 19ee022 feat: add theme support with dark/light mode                  [R20]
