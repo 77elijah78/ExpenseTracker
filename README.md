@@ -2,6 +2,9 @@
 
 A React Native expense tracking app built with Expo, featuring user authentication, expense management, budget tracking, and analytics.
 
+> 📘 **Full specification, improvement log (Rounds 1–22), architecture, and prioritized roadmap:**
+> see [`PROJECT.md`](./PROJECT.md).
+
 ## Features
 
 - User authentication (Sign Up / Sign In)

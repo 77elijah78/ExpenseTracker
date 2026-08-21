@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { getUserByEmailQuery, createUserQuery } from "@/database/queries";
 import { seedDatabase } from "@/database/seed";
+import { hashPassword, verifyPassword } from "@/utils/crypto";
 import { UserType } from "@/types";
 
 interface AuthContextType {
@@ -34,11 +35,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     loadUser();
   }, []);
 
-  const login = async (email: string, _password: string) => {
+  const login = async (email: string, password: string) => {
     try {
-      const found = await getUserByEmailQuery(email);
+      const found = await getUserByEmailQuery(email) as (UserType & { password?: string }) | null;
       if (!found) {
         return { success: false, error: "User not found. Please sign up first." };
+      }
+      const valid = await verifyPassword(password, found.password);
+      if (!valid) {
+        return { success: false, error: "Incorrect password. Please try again." };
       }
       setUser(found as UserType);
       await seedDatabase((found as UserType).id || 1);
@@ -54,7 +59,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (existing) {
         return { success: false, error: "Email already registered." };
       }
-      await createUserQuery(name, email, password);
+      const hashed = await hashPassword(password);
+      await createUserQuery(name, email, hashed);
       const newUser = await getUserByEmailQuery(email);
       if (newUser) {
         const user = newUser as UserType;
