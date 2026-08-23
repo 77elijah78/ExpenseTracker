@@ -99,7 +99,9 @@ export default function HomeScreen() {
     <TouchableOpacity
       style={[
         styles.periodButton,
+        { backgroundColor: theme.chipBackground },
         selectedPeriod === period && styles.activePeriodButton,
+        selectedPeriod === period && { backgroundColor: theme.primary },
       ]}
       onPress={() => setSelectedPeriod(period)}
     >
@@ -109,11 +111,12 @@ export default function HomeScreen() {
           period === "month" ? "calendar" : "calendar-sharp"
         }
         size={16}
-        color={selectedPeriod === period ? "#fff" : "#666"}
+        color={selectedPeriod === period ? "#fff" : theme.textMuted}
       />
       <Text
         style={[
           styles.periodButtonText,
+          { color: theme.textMuted },
           selectedPeriod === period && styles.activePeriodText,
         ]}
       >
@@ -151,7 +154,7 @@ export default function HomeScreen() {
           <Text style={[styles.totalAmount, { color: theme.text }]}>
             {loading ? "..." : formatCurrency(totalExpenses)}
           </Text>
-          <Text style={styles.topCategoryLabel}>
+          <Text style={[styles.topCategoryLabel, { color: theme.primary }]}>
             Top Category: {getTopCategory()}
           </Text>
         </View>

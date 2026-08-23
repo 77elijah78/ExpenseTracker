@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
+import { useAppTheme } from "@/theme/useAppTheme";
 
 
 interface AmountInputFieldProps {
@@ -24,6 +25,7 @@ const AmountInputField = ({
   onCurrencyChange,
 }: AmountInputFieldProps) => {
   const { height, width } = useWindowDimensions();
+  const theme = useAppTheme();
 
   const [selectedValue, setSelectedValue] = useState<string>(currency);
 
@@ -68,15 +70,16 @@ const AmountInputField = ({
     <View
       style={[
         styles.inputContainer,
-        { height: height * 0.08, width: width - 30 },
+        { height: height * 0.08, width: width - 30, backgroundColor: theme.inputBackground, borderColor: theme.inputBorder },
       ]}
     >
       <Image source={icons.dollarIcon} style={styles.icon} />
 
       <TextInput
         placeholder="Enter amount"
+        placeholderTextColor={theme.textMuted}
         keyboardType="numeric"
-        style={styles.input}
+        style={[styles.input, { color: theme.text }]}
         value={value}
         onChangeText={onAmountChange}
       />
@@ -84,10 +87,12 @@ const AmountInputField = ({
       <Dropdown
         style={styles.dropdown}
         containerStyle={{
-          backgroundColor: "#EDF5FD",
+          backgroundColor: theme.inputBackground,
           width: 80,
           borderRadius: 15,
         }}
+        itemTextStyle={{ color: theme.text }}
+        selectedTextStyle={{ color: theme.text }}
         data={currencyData}
         labelField="label"
         valueField="value"

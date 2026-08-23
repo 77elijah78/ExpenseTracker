@@ -188,7 +188,7 @@ const ExpenseList = () => {
   };
 
   const renderExpenseItem = ({ item }: { item: ExpenseType }) => (
-    <View style={styles.expenseCard}>
+    <View style={[styles.expenseCard, { backgroundColor: theme.surface }]}>
       <View style={styles.expenseHeader}>
         <View
           style={[
@@ -206,34 +206,34 @@ const ExpenseList = () => {
             {item.category || "Uncategorized"}
           </Text>
         </View>
-        <Text style={styles.expenseDate}>{formatDate(item.date)}</Text>
+        <Text style={[styles.expenseDate, { color: theme.textMuted }]}>{formatDate(item.date)}</Text>
       </View>
 
       <View style={styles.expenseBody}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.expenseDescription} numberOfLines={2}>
+          <Text style={[styles.expenseDescription, { color: theme.text }]} numberOfLines={2}>
             {item.description}
           </Text>
         </View>
-        <Text style={styles.expenseAmount}>
+        <Text style={[styles.expenseAmount, { color: theme.text }]}>
           {formatCurrency(item.amount, item.currency)}
         </Text>
       </View>
 
       <View style={styles.expenseFooter}>
         <TouchableOpacity
-          style={styles.actionButton}
+          style={[styles.actionButton, { backgroundColor: theme.chipBackground }]}
           onPress={() => openEdit(item)}
         >
-          <Ionicons name="pencil-outline" size={18} color="#4f46e5" />
-          <Text style={styles.actionButtonText}>Edit</Text>
+          <Ionicons name="pencil-outline" size={18} color={theme.primary} />
+          <Text style={[styles.actionButtonText, { color: theme.primary }]}>Edit</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.actionButton}
+          style={[styles.actionButton, { backgroundColor: theme.chipBackground }]}
           onPress={() => handleDelete(item.id)}
         >
-          <Ionicons name="trash-outline" size={18} color="#dc2626" />
-          <Text style={[styles.actionButtonText, { color: "#dc2626" }]}>Delete</Text>
+          <Ionicons name="trash-outline" size={18} color={theme.danger} />
+          <Text style={[styles.actionButtonText, { color: theme.danger }]}>Delete</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -241,15 +241,15 @@ const ExpenseList = () => {
 
   const renderEmptyState = () => (
     <View style={styles.emptyContainer}>
-      <Ionicons name="receipt-outline" size={64} color="#ccc" />
-      <Text style={styles.emptyTitle}>No expenses yet</Text>
-      <Text style={styles.emptySubtitle}>
+      <Ionicons name="receipt-outline" size={64} color={theme.textMuted} />
+      <Text style={[styles.emptyTitle, { color: theme.text }]}>No expenses yet</Text>
+      <Text style={[styles.emptySubtitle, { color: theme.textMuted }]}>
         Start tracking your expenses by adding your first entry
       </Text>
       <CustomButton
         label="Add Expense"
         onPress={() => {}}
-        style={{ backgroundColor: "#4f46e5", marginTop: 20 }}
+        style={{ backgroundColor: theme.primary, marginTop: 20 }}
       />
     </View>
   );
@@ -258,6 +258,7 @@ const ExpenseList = () => {
     <TouchableOpacity
       style={[
         styles.filterButton,
+        { backgroundColor: theme.chipBackground, borderColor: theme.border },
         selectedFilter === value && styles.activeFilterButton,
       ]}
       onPress={() => setSelectedFilter(value as any)}
@@ -265,6 +266,7 @@ const ExpenseList = () => {
       <Text
         style={[
           styles.filterButtonText,
+          { color: theme.textMuted },
           selectedFilter === value && styles.activeFilterText,
         ]}
       >
@@ -281,17 +283,18 @@ const ExpenseList = () => {
       </View>
 
       <View style={styles.searchContainer}>
-        <View style={styles.searchInputContainer}>
-          <Ionicons name="search" size={20} color="#888" />
+        <View style={[styles.searchInputContainer, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Ionicons name="search" size={20} color={theme.textMuted} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: theme.text }]}
             placeholder="Search expenses..."
+            placeholderTextColor={theme.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <Ionicons name="close-circle" size={20} color="#888" />
+              <Ionicons name="close-circle" size={20} color={theme.textMuted} />
             </TouchableOpacity>
           )}
         </View>
@@ -305,11 +308,12 @@ const ExpenseList = () => {
       </View>
 
       {categories.length > 0 && (
-        <View style={styles.categoryFilterContainer}>
+        <View style={[styles.categoryFilterContainer, { backgroundColor: theme.surface, borderBottomColor: theme.divider }]}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <TouchableOpacity
               style={[
                 styles.categoryFilterChip,
+                { backgroundColor: theme.chipBackground },
                 selectedCategory === "all" && styles.activeCategoryFilterChip,
               ]}
               onPress={() => setSelectedCategory("all")}
@@ -317,6 +321,7 @@ const ExpenseList = () => {
               <Text
                 style={[
                   styles.categoryFilterText,
+                  { color: theme.textMuted },
                   selectedCategory === "all" && styles.activeCategoryFilterText,
                 ]}
               >
@@ -328,6 +333,7 @@ const ExpenseList = () => {
                 key={cat}
                 style={[
                   styles.categoryFilterChip,
+                  { backgroundColor: theme.chipBackground },
                   selectedCategory === cat && styles.activeCategoryFilterChip,
                 ]}
                 onPress={() => setSelectedCategory(cat)}
@@ -335,6 +341,7 @@ const ExpenseList = () => {
                 <Text
                   style={[
                     styles.categoryFilterText,
+                    { color: theme.textMuted },
                     selectedCategory === cat && styles.activeCategoryFilterText,
                   ]}
                 >
@@ -348,8 +355,8 @@ const ExpenseList = () => {
 
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#4f46e5" />
-          <Text style={styles.loadingText}>Loading expenses...</Text>
+          <ActivityIndicator size="large" color={theme.primary} />
+          <Text style={[styles.loadingText, { color: theme.textMuted }]}>Loading expenses...</Text>
         </View>
       ) : (
         <FlatList
@@ -372,28 +379,29 @@ const ExpenseList = () => {
         onRequestClose={() => setEditingExpense(null)}
       >
         <View style={styles.editModalOverlay}>
-          <View style={styles.editModalContent}>
-            <Text style={styles.editModalTitle}>Edit Expense</Text>
+          <View style={[styles.editModalContent, { backgroundColor: theme.surface }]}>
+            <Text style={[styles.editModalTitle, { color: theme.text }]}>Edit Expense</Text>
 
-            <Text style={styles.editModalLabel}>Amount</Text>
+            <Text style={[styles.editModalLabel, { color: theme.textMuted }]}>Amount</Text>
             <TextInput
-              style={styles.editModalInput}
+              style={[styles.editModalInput, { color: theme.text, borderColor: theme.inputBorder }]}
               keyboardType="numeric"
               value={editAmount}
               onChangeText={setEditAmount}
             />
 
-            <Text style={styles.editModalLabel}>Date (YYYY-MM-DD)</Text>
+            <Text style={[styles.editModalLabel, { color: theme.textMuted }]}>Date (YYYY-MM-DD)</Text>
             <TextInput
-              style={styles.editModalInput}
+              style={[styles.editModalInput, { color: theme.text, borderColor: theme.inputBorder }]}
               value={editDate}
               onChangeText={setEditDate}
               placeholder="YYYY-MM-DD"
+              placeholderTextColor={theme.textMuted}
             />
 
-            <Text style={styles.editModalLabel}>Description</Text>
+            <Text style={[styles.editModalLabel, { color: theme.textMuted }]}>Description</Text>
             <TextInput
-              style={[styles.editModalInput, { height: 80, textAlignVertical: "top" }]}
+              style={[styles.editModalInput, { height: 80, textAlignVertical: "top", color: theme.text, borderColor: theme.inputBorder }]}
               multiline
               value={editDescription}
               onChangeText={setEditDescription}
@@ -401,13 +409,13 @@ const ExpenseList = () => {
 
             <View style={styles.editModalButtons}>
               <TouchableOpacity
-                style={[styles.editModalButton, { backgroundColor: "#f0f0f0" }]}
+                style={[styles.editModalButton, { backgroundColor: theme.chipBackground }]}
                 onPress={() => setEditingExpense(null)}
               >
-                <Text style={{ color: "#666" }}>Cancel</Text>
+                <Text style={{ color: theme.textMuted }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.editModalButton, { backgroundColor: "#4f46e5", marginLeft: 10 }]}
+                style={[styles.editModalButton, { backgroundColor: theme.primary, marginLeft: 10 }]}
                 onPress={handleUpdate}
               >
                 <Text style={{ color: "#fff" }}>Save</Text>

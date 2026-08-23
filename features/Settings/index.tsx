@@ -174,19 +174,19 @@ const Settings = () => {
           <Ionicons
             name={icon as any}
             size={24}
-            color={destructive ? "#dc2626" : "#4f46e5"}
+            color={destructive ? theme.danger : theme.primary}
           />
         </View>
         <View>
-          <Text style={[styles.settingTitle, destructive && styles.destructiveText]}>
+          <Text style={[styles.settingTitle, destructive && styles.destructiveText, { color: destructive ? theme.danger : theme.text }]}>
             {title}
           </Text>
-          {subtitle && <Text style={styles.settingSubtitle}>{subtitle}</Text>}
+          {subtitle && <Text style={[styles.settingSubtitle, { color: theme.textMuted }]}>{subtitle}</Text>}
         </View>
       </View>
       {rightElement && <View>{rightElement}</View>}
       {onPress && !rightElement && (
-        <Ionicons name="chevron-forward" size={20} color="#ccc" />
+        <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
       )}
     </TouchableOpacity>
   );
@@ -200,8 +200,8 @@ const Settings = () => {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Preferences</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>Preferences</Text>
+          <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
             <SettingItem
               icon="notifications-outline"
               title="Notifications"
@@ -210,7 +210,7 @@ const Settings = () => {
                 <Switch
                   value={notificationsEnabled}
                   onValueChange={setNotificationsEnabled}
-                  trackColor={{ false: "#ccc", true: "#4f46e5" }}
+                  trackColor={{ false: theme.border, true: theme.primary }}
                 />
               }
             />
@@ -222,7 +222,7 @@ const Settings = () => {
                 <Switch
                   value={themeMode === "dark"}
                   onValueChange={(val) => setThemeMode(val ? "dark" : "auto")}
-                  trackColor={{ false: "#ccc", true: "#4f46e5" }}
+                  trackColor={{ false: theme.border, true: theme.primary }}
                 />
               }
             />
@@ -234,7 +234,7 @@ const Settings = () => {
                 <Switch
                   value={biometricEnabled}
                   onValueChange={setBiometricEnabled}
-                  trackColor={{ false: "#ccc", true: "#4f46e5" }}
+                  trackColor={{ false: theme.border, true: theme.primary }}
                 />
               }
             />
@@ -242,26 +242,26 @@ const Settings = () => {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Budget</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>Budget</Text>
+          <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
             {hasBudget && !showBudgetForm ? (
               <>
                 <View style={{ padding: 15 }}>
-                  <Text style={{ fontSize: 16, fontWeight: "600", color: "#333" }}>
+                  <Text style={{ fontSize: 16, fontWeight: "600", color: theme.text }}>
                     Current Budget: ${budgetAmount} / {budgetPeriod}
                   </Text>
                 </View>
                 <TouchableOpacity
-                  style={{ padding: 15, borderTopWidth: 1, borderTopColor: "#f0f0f0", alignItems: "center" }}
+                  style={{ padding: 15, borderTopWidth: 1, borderTopColor: theme.divider, alignItems: "center" }}
                   onPress={() => setShowBudgetForm(true)}
                 >
-                  <Text style={{ color: "#4f46e5", fontSize: 16 }}>Update Budget</Text>
+                  <Text style={{ color: theme.primary, fontSize: 16 }}>Update Budget</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={{ padding: 15, borderTopWidth: 1, borderTopColor: "#f0f0f0", alignItems: "center" }}
+                  style={{ padding: 15, borderTopWidth: 1, borderTopColor: theme.divider, alignItems: "center" }}
                   onPress={handleRemoveBudget}
                 >
-                  <Text style={{ color: "#dc2626", fontSize: 16 }}>Remove Budget</Text>
+                  <Text style={{ color: theme.danger, fontSize: 16 }}>Remove Budget</Text>
                 </TouchableOpacity>
               </>
             ) : (
@@ -269,28 +269,32 @@ const Settings = () => {
                 {showBudgetForm ? (
                   <>
                     <View style={{ padding: 15 }}>
-                      <Text style={{ fontSize: 14, color: "#666", marginBottom: 10 }}>Budget Amount</Text>
+                      <Text style={{ fontSize: 14, color: theme.textMuted, marginBottom: 10 }}>Budget Amount</Text>
                       <TextInput
-                        style={styles.budgetInput}
+                        style={[styles.budgetInput, { color: theme.text, borderColor: theme.inputBorder }]}
                         placeholder="Enter amount"
+                        placeholderTextColor={theme.textMuted}
                         keyboardType="numeric"
                         value={budgetAmount}
                         onChangeText={setBudgetAmount}
                       />
-                      <Text style={{ fontSize: 14, color: "#666", marginTop: 15, marginBottom: 10 }}>Period</Text>
+                      <Text style={{ fontSize: 14, color: theme.textMuted, marginTop: 15, marginBottom: 10 }}>Period</Text>
                         <View style={{ flexDirection: "row", gap: 10 }}>
                           {["weekly", "monthly", "yearly"].map((period) => (
                             <TouchableOpacity
                               key={period}
                               style={[
                                 styles.periodButton,
+                                { backgroundColor: theme.chipBackground, borderColor: theme.border },
                                 budgetPeriod === period && styles.activePeriodButton,
+                                budgetPeriod === period && { backgroundColor: theme.primary },
                               ]}
                               onPress={() => setBudgetPeriod(period)}
                             >
                               <Text
                                 style={[
                                   styles.periodButtonText,
+                                  { color: theme.textMuted },
                                   budgetPeriod === period && styles.activePeriodText,
                                 ]}
                               >
@@ -300,18 +304,18 @@ const Settings = () => {
                           ))}
                         </View>
                     </View>
-                    <View style={{ flexDirection: "row", padding: 15, borderTopWidth: 1, borderTopColor: "#f0f0f0" }}>
+                    <View style={{ flexDirection: "row", padding: 15, borderTopWidth: 1, borderTopColor: theme.divider }}>
                       <TouchableOpacity
-                        style={[styles.budgetActionButton, { backgroundColor: "#f0f0f0" }]}
+                        style={[styles.budgetActionButton, { backgroundColor: theme.chipBackground }]}
                         onPress={() => {
                           setShowBudgetForm(false);
                           setBudgetAmount("");
                         }}
                       >
-                        <Text style={{ color: "#666" }}>Cancel</Text>
+                        <Text style={{ color: theme.textMuted }}>Cancel</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
-                        style={[styles.budgetActionButton, { backgroundColor: "#4f46e5", marginLeft: 10 }]}
+                        style={[styles.budgetActionButton, { backgroundColor: theme.primary, marginLeft: 10 }]}
                         onPress={handleSetBudget}
                       >
                         <Text style={{ color: "#fff" }}>Save</Text>
@@ -323,8 +327,8 @@ const Settings = () => {
                     style={{ padding: 15, alignItems: "center" }}
                     onPress={() => setShowBudgetForm(true)}
                   >
-                    <Ionicons name="add-circle-outline" size={24} color="#4f46e5" />
-                    <Text style={{ color: "#4f46e5", marginTop: 5 }}>Set Budget</Text>
+                    <Ionicons name="add-circle-outline" size={24} color={theme.primary} />
+                    <Text style={{ color: theme.primary, marginTop: 5 }}>Set Budget</Text>
                   </TouchableOpacity>
                 )}
               </>
@@ -333,8 +337,8 @@ const Settings = () => {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Activity</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>Activity</Text>
+          <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
             <SettingItem
               icon="list-outline"
               title="Activity Log"
@@ -343,17 +347,17 @@ const Settings = () => {
             />
           </View>
           {showAudit && (
-            <View style={[styles.sectionContent, { marginTop: 10 }]}>
+            <View style={[styles.sectionContent, { backgroundColor: theme.surface, marginTop: 10 }]}>
               {auditLog.length === 0 ? (
-                <Text style={{ padding: 15, color: "#888" }}>No activity yet.</Text>
+                <Text style={{ padding: 15, color: theme.textMuted }}>No activity yet.</Text>
               ) : (
                 auditLog.map((entry, i) => (
-                  <View key={i} style={{ padding: 15, borderBottomWidth: 1, borderBottomColor: "#f0f0f0" }}>
-                    <Text style={{ fontSize: 14, fontWeight: "600", color: "#333" }}>
+                  <View key={i} style={{ padding: 15, borderBottomWidth: 1, borderBottomColor: theme.divider }}>
+                    <Text style={{ fontSize: 14, fontWeight: "600", color: theme.text }}>
                       {entry.action} {entry.entity}
                     </Text>
-                    <Text style={{ fontSize: 12, color: "#888", marginTop: 2 }}>{entry.detail}</Text>
-                    <Text style={{ fontSize: 11, color: "#aaa", marginTop: 2 }}>{entry.created_at}</Text>
+                    <Text style={{ fontSize: 12, color: theme.textMuted, marginTop: 2 }}>{entry.detail}</Text>
+                    <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 2 }}>{entry.created_at}</Text>
                   </View>
                 ))
               )}
@@ -362,8 +366,8 @@ const Settings = () => {
         </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Data Management</Text>
-            <View style={styles.sectionContent}>
+            <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>Data Management</Text>
+            <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
               <SettingItem
                 icon="cloud-download-outline"
                 title="Back Up Data"
@@ -399,8 +403,8 @@ const Settings = () => {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>About</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>About</Text>
+          <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
             <SettingItem
               icon="information-circle-outline"
               title="App Version"
@@ -556,3 +560,4 @@ const styles = StyleSheet.create({
 });
 
 export default Settings;
+

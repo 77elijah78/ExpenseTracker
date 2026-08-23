@@ -1,4 +1,5 @@
 import { StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { useAppTheme } from "@/theme/useAppTheme";
 
 interface DescriptionInputFieldProps {
   value?: string;
@@ -7,14 +8,16 @@ interface DescriptionInputFieldProps {
 
 const DescriptionInputField = ({ value = "", onDescriptionChange }: DescriptionInputFieldProps) => {
   const {height, width} = useWindowDimensions();
+  const theme = useAppTheme();
   return (
-    <View style={[styles.container, {height: height * 0.3, width: width - 30}]}>
-      <Text style={styles.text}>
+    <View style={[styles.container, {height: height * 0.3, width: width - 30, backgroundColor: theme.inputBackground, borderColor: theme.inputBorder}]}>
+      <Text style={[styles.text, { color: theme.textMuted }]}>
         Description
       </Text>
       <TextInput 
-        style={styles.inputContainer} 
-        underlineColorAndroid={"#d4d4d4ff"} 
+        style={[styles.inputContainer, { color: theme.text }]} 
+        underlineColorAndroid={theme.inputBorder} 
+        placeholderTextColor={theme.textMuted}
         multiline={true}
         value={value}
         onChangeText={onDescriptionChange}
@@ -28,6 +31,7 @@ const styles = StyleSheet.create({
   container: {
     marginHorizontal: 15,
     backgroundColor:"#e4f1ffff",
+    borderWidth: 1,
     borderRadius:45,
     marginVertical:15,
     paddingHorizontal:25,

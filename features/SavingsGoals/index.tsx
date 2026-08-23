@@ -116,7 +116,7 @@ const SavingsGoals = () => {
         <View style={styles.content}>
           {goals.length === 0 && (
             <View style={styles.emptyContainer}>
-              <Ionicons name="flag-outline" size={64} color="#ccc" />
+              <Ionicons name="flag-outline" size={64} color={theme.textMuted} />
               <Text style={styles.emptyTitle}>No goals yet</Text>
               <Text style={styles.emptySubtitle}>
                 Create a sinking fund (vacation, car repair, emergency) and track progress.
@@ -237,3 +237,4 @@ const styles = StyleSheet.create({
 });
 
 export default SavingsGoals;
+

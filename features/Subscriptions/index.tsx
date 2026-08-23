@@ -80,7 +80,7 @@ const Subscriptions = () => {
         </View>
       ) : items.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Ionicons name="repeat-outline" size={64} color="#ccc" />
+          <Ionicons name="repeat-outline" size={64} color={theme.textMuted} />
           <Text style={styles.emptyTitle}>No subscriptions yet</Text>
           <Text style={styles.emptySubtitle}>
             Mark an expense as "Recurring monthly" when adding it to track it here.
@@ -152,3 +152,4 @@ const styles = StyleSheet.create({
 });
 
 export default Subscriptions;
+

@@ -1,8 +1,9 @@
 import { icons } from '@/constants';
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import CustomButton from './CustomButton';
+import { useAppTheme } from '@/theme/useAppTheme';
 
 interface DateInputFieldProps {
   value?: string;
@@ -11,6 +12,7 @@ interface DateInputFieldProps {
 
 const DateInputField = ({ value = "", onDateChange }: DateInputFieldProps) => {
     const { height, width } = useWindowDimensions();
+    const theme = useAppTheme();
 
     const [selectedDate, setSelectedDate] = useState(value);
     const [calenderVisible, setCalenderVisible] = useState(false);
@@ -27,65 +29,74 @@ const DateInputField = ({ value = "", onDateChange }: DateInputFieldProps) => {
     onDateChange?.(text);
   };
 
-  const handleCalendarPress = () => {
+  const toggleCalendar = () => {
     setCalenderVisible(!calenderVisible);
   };
 
+  const onDayPress = (day: { dateString: string }) => {
+    setSelectedDate(day.dateString);
+    setCalenderVisible(false);
+    onDateChange?.(day.dateString);
+  };
+
     return (
-        <KeyboardAvoidingView>
         <View>
-        <View style={[
-        styles.inputContainer,
-        { height: height * 0.08, width: width - 30 },
-      ]}>
-        <Image source={icons.dateIcon} style={styles.icon} />
-            <TextInput 
-            style={styles.input} 
-            placeholder="YYYY - MM - DD" 
-            onChangeText={handleDateChange}
-            showSoftInputOnFocus={false}
-            value={selectedDate}
-            onPress={handleCalendarPress}
-            editable={false}
-             />
-            <CustomButton style={{
-                height:height*0.075,
-                width:width*0.35,
-                borderRadius:30,
-                backgroundColor: "#2b9efcff",
-            }} 
-            label={'Today'} 
-            textStyle={{
-                fontSize:16,
-                fontWeight:"600",
-            }}
-            onPress={() => {
-                 selectToday();
-            } }/>
-            
-      </View>
-      {calenderVisible ? <Calendar
-        onDayPress={day => {
-          setSelectedDate(day.dateString);
-          setCalenderVisible(false);
-          onDateChange?.(day.dateString);
-        }}
-        style={{
-          marginHorizontal: 15,
-          borderRadius: 15,
-        }}
-        markedDates={{
-          [selectedDate]: {
-            selected: true,
-            selectedColor: '#4CAF50',
-          },
-        }}
-      /> : null}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={toggleCalendar}
+            style={[
+              styles.inputContainer,
+              { height: height * 0.08, width: width - 30, backgroundColor: theme.inputBackground, borderColor: theme.inputBorder },
+            ]}
+          >
+            <Image source={icons.dateIcon} style={styles.icon} />
+            <TextInput
+              style={[styles.input, { color: theme.text }]}
+              placeholder="YYYY - MM - DD"
+              placeholderTextColor={theme.textMuted}
+              onChangeText={handleDateChange}
+              showSoftInputOnFocus={false}
+              value={selectedDate}
+              editable={false}
+            />
+            <CustomButton
+              style={{
+                height: height * 0.06,
+                width: width * 0.3,
+                borderRadius: 30,
+                backgroundColor: theme.primary,
+              }}
+              label={'Today'}
+              textStyle={{ fontSize: 16, fontWeight: "600", color: "#fff" }}
+              onPress={selectToday}
+            />
+          </TouchableOpacity>
+
+          {calenderVisible ? (
+            <Calendar
+              onDayPress={onDayPress}
+              style={[styles.calendar, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              theme={{
+                calendarBackground: theme.surface,
+                textSectionTitleColor: theme.textMuted,
+                dayTextColor: theme.text,
+                todayTextColor: theme.primary,
+                selectedDayBackgroundColor: theme.primary,
+                selectedDayTextColor: "#ffffff",
+                monthTextColor: theme.text,
+                arrowColor: theme.primary,
+              }}
+              markedDates={{
+                [selectedDate]: {
+                  selected: true,
+                  selectedColor: theme.primary,
+                },
+              }}
+            />
+          ) : null}
         </View>
-        </KeyboardAvoidingView>
-        
     );
-}   
+}
 
 const styles = StyleSheet.create({
   inputContainer: {
@@ -93,10 +104,10 @@ const styles = StyleSheet.create({
     borderRadius: 45,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#e4f1ffff",
-    marginTop:30,
-    marginBottom:10,
-    paddingLeft:20,
+    marginTop: 8,
+    marginBottom: 10,
+    paddingLeft: 20,
+    borderWidth: 1,
   },
   icon: {
     width: 20,
@@ -107,6 +118,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     flex: 1,
   },
-})
+  calendar: {
+    marginHorizontal: 15,
+    marginTop: 8,
+    borderRadius: 15,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+});
 
 export default DateInputField;

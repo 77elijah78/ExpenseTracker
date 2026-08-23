@@ -184,7 +184,7 @@ const AddExpense = () => {
 
       {isSubmitting && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#4f46e5" />
+          <ActivityIndicator size="large" color={theme.primary} />
         </View>
       )}
 
@@ -211,11 +211,11 @@ const AddExpense = () => {
                   onPress={() => setShowAddCategoryModal(true)}
                   style={[
                     styles.categoryItem,
-                    { width: width * 0.3, height: height * 0.13, borderStyle: "dashed", borderWidth: 2, borderColor: "#4f46e5" },
+                    { width: width * 0.3, height: height * 0.13, borderStyle: "dashed", borderWidth: 2, borderColor: theme.primary },
                   ]}
                 >
-                  <Ionicons name="add" size={30} color="#4f46e5" />
-                  <Text style={{ fontSize: 14, fontWeight: "600", color: "#4f46e5", marginTop: 5 }}>
+                  <Ionicons name="add" size={30} color={theme.primary} />
+                  <Text style={{ fontSize: 14, fontWeight: "600", color: theme.primary, marginTop: 5 }}>
                     Add Category
                   </Text>
                 </TouchableOpacity>
@@ -226,24 +226,24 @@ const AddExpense = () => {
                 onPress={() => setSelectedCategory(item.title)}
                 style={[
                   styles.categoryItem,
-                  { width: width * 0.3, height: height * 0.13 },
+                  { width: width * 0.3, height: height * 0.13, backgroundColor: theme.surface },
                   isSelected
-                    ? [styles.selectedCategoryItem, { width: width * 0.33, height: height * 0.13 }]
+                    ? [styles.selectedCategoryItem, { width: width * 0.33, height: height * 0.13, backgroundColor: theme.primary }]
                     : null,
                 ]}
               >
                 {item.icon ? (
                   <Image source={item.icon} style={{ width: 40, height: 40, marginBottom: 10 }} />
                 ) : (
-                  <View style={{ width: 40, height: 40, marginBottom: 10, borderRadius: 20, backgroundColor: "#ddd", justifyContent: "center", alignItems: "center" }}>
-                    <Text style={{ fontSize: 20, color: "#666" }}>{item.title[0]}</Text>
+                  <View style={{ width: 40, height: 40, marginBottom: 10, borderRadius: 20, backgroundColor: theme.chipBackground, justifyContent: "center", alignItems: "center" }}>
+                    <Text style={{ fontSize: 20, color: theme.textMuted }}>{item.title[0]}</Text>
                   </View>
                 )}
                 <Text
                   style={{
                     fontSize: 16,
                     fontWeight: "bold",
-                    color: isSelected ? "#fff" : "#333",
+                    color: isSelected ? "#fff" : theme.text,
                   }}
                 >
                   {item.title}
@@ -280,10 +280,10 @@ const AddExpense = () => {
               {merchantSuggestions.map((s, i) => (
                 <TouchableOpacity
                   key={i}
-                  style={styles.suggestionChip}
+                  style={[styles.suggestionChip, { backgroundColor: theme.chipBackground }]}
                   onPress={() => setDescription(s)}
                 >
-                  <Text style={styles.suggestionChipText} numberOfLines={1}>{s}</Text>
+                  <Text style={[styles.suggestionChipText, { color: theme.primary }]} numberOfLines={1}>{s}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -295,43 +295,43 @@ const AddExpense = () => {
           <Switch
             value={isRecurring}
             onValueChange={setIsRecurring}
-            trackColor={{ false: "#ccc", true: "#4f46e5" }}
+            trackColor={{ false: theme.border, true: theme.primary }}
           />
         </View>
       </View>
 
-      <View
-        style={{
-          alignItems: "center",
-          justifyContent: "space-between",
-          paddingHorizontal: 25,
-          flexDirection: "row",
-          marginTop: 10,
-        }}
-      >
-        <CustomButton
+        <View
           style={{
-            backgroundColor: "#2b9efcff",
-            width: width * 0.4,
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingHorizontal: 15,
+            flexDirection: "row",
+            marginTop: 10,
           }}
-          textStyle={{ fontSize: 20 }}
-          label={"Save"}
-          onPress={handleSave}
-          disabled={isSubmitting}
-        />
-        <CustomButton
-          style={{
-            backgroundColor: "white",
-            width: width * 0.4,
-            borderColor: "#c00202ff",
-            borderWidth: 1,
-          }}
-          textStyle={{ fontSize: 20, color: "#c00202ff" }}
-          label={"Reset"}
-          onPress={resetForm}
-          disabled={isSubmitting}
-        />
-      </View>
+        >
+          <CustomButton
+            style={{
+              backgroundColor: theme.primary,
+              width: width * 0.43,
+            }}
+            textStyle={{ fontSize: 20, color: "#fff" }}
+            label={"Save"}
+            onPress={handleSave}
+            disabled={isSubmitting}
+          />
+          <CustomButton
+            style={{
+              backgroundColor: theme.surface,
+              width: width * 0.43,
+              borderColor: theme.danger,
+              borderWidth: 1,
+            }}
+            textStyle={{ fontSize: 20, color: theme.danger }}
+            label={"Reset"}
+            onPress={resetForm}
+            disabled={isSubmitting}
+          />
+        </View>
 
       <Modal
         visible={showAddCategoryModal}
@@ -351,16 +351,16 @@ const AddExpense = () => {
             />
             <View style={styles.modalButtons}>
               <TouchableOpacity
-                style={[styles.modalButton, { backgroundColor: "#f0f0f0" }]}
+                style={[styles.modalButton, { backgroundColor: theme.chipBackground }]}
                 onPress={() => {
                   setShowAddCategoryModal(false);
                   setNewCategoryName("");
                 }}
               >
-                <Text style={[styles.modalButtonText, { color: "#666" }]}>Cancel</Text>
+                <Text style={[styles.modalButtonText, { color: theme.textMuted }]}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalButton, { backgroundColor: "#4f46e5" }]}
+                style={[styles.modalButton, { backgroundColor: theme.primary }]}
                 onPress={handleAddCategory}
               >
                 <Text style={[styles.modalButtonText, { color: "#fff" }]}>Add</Text>
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 15,
     paddingVertical: 15,
-    backgroundColor: "#fff",
+    backgroundColor: "#FFFFFF",
     marginHorizontal: 8,
   },
   selectedCategoryItem: {
@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
   formLabel: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#333",
+    color: "#2b2f3a",
     marginBottom: 5,
     marginLeft: 15,
   },
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
   },
   modalContent: {
-    backgroundColor: "white",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 25,
     width: "85%",
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
   },
   modalInput: {
     borderWidth: 1,
-    borderColor: "#ddd",
+    borderColor: "#D5DEEC",
     borderRadius: 10,
     padding: 15,
     fontSize: 16,
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   suggestionChip: {
-    backgroundColor: "#eef2ff",
+    backgroundColor: "#EEF1FF",
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 8,

@@ -61,9 +61,9 @@ export default function ProfileScreen() {
 
   const StatCard = ({ icon, label, value }: { icon: string; label: string; value: string }) => (
     <View style={styles.statCard}>
-      <Ionicons name={icon as any} size={24} color="#4f46e5" />
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+      <Ionicons name={icon as any} size={24} color={theme.primary} />
+      <Text style={[styles.statValue, { color: theme.text }]}>{value}</Text>
+      <Text style={[styles.statLabel, { color: theme.textMuted }]}>{label}</Text>
     </View>
   );
 
@@ -74,19 +74,19 @@ export default function ProfileScreen() {
     onPress?: () => void;
     destructive?: boolean;
   }) => (
-    <TouchableOpacity style={styles.menuItem} onPress={onPress}>
+    <TouchableOpacity style={[styles.menuItem, { borderBottomColor: theme.divider }]} onPress={onPress}>
       <View style={styles.menuItemLeft}>
-        <View style={[styles.menuIconContainer, destructive && styles.destructiveIcon]}>
-          <Ionicons name={icon as any} size={22} color={destructive ? "#dc2626" : "#4f46e5"} />
+        <View style={[styles.menuIconContainer, destructive && styles.destructiveIcon, { backgroundColor: destructive ? undefined : theme.iconBackground }]}>
+          <Ionicons name={icon as any} size={22} color={destructive ? theme.danger : theme.primary} />
         </View>
         <View>
-          <Text style={[styles.menuItemTitle, destructive && styles.destructiveText]}>
+          <Text style={[styles.menuItemTitle, destructive && styles.destructiveText, { color: destructive ? theme.danger : theme.text }]}>
             {title}
           </Text>
-          {subtitle && <Text style={styles.menuItemSubtitle}>{subtitle}</Text>}
+          {subtitle && <Text style={[styles.menuItemSubtitle, { color: theme.textMuted }]}>{subtitle}</Text>}
         </View>
       </View>
-      <Ionicons name="chevron-forward" size={20} color="#ccc" />
+      <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
     </TouchableOpacity>
   );
 
@@ -98,14 +98,14 @@ export default function ProfileScreen() {
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.profileHeader}>
+        <View style={[styles.profileHeader, { backgroundColor: theme.surface }]}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>
               {user ? getInitials(user.name) : "U"}
             </Text>
           </View>
-          <Text style={styles.profileName}>{user?.name || "User"}</Text>
-          <Text style={styles.profileEmail}>{user?.email || "user@example.com"}</Text>
+          <Text style={[styles.profileName, { color: theme.text }]}>{user?.name || "User"}</Text>
+          <Text style={[styles.profileEmail, { color: theme.textMuted }]}>{user?.email || "user@example.com"}</Text>
         </View>
 
         <View style={[styles.streakCard, { backgroundColor: theme.surface }]}>
@@ -116,15 +116,15 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <View style={styles.statsRow}>
+        <View style={[styles.statsRow, { backgroundColor: theme.surface }]}>
           <StatCard icon="calendar-outline" label="Member Since" value="2024" />
           <StatCard icon="receipt-outline" label="Total Expenses" value="0" />
           <StatCard icon="wallet-outline" label="This Month" value="$0" />
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>Account</Text>
+          <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
             <MenuItem
               icon="person-outline"
               title="Edit Profile"
@@ -141,8 +141,8 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Preferences</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>Preferences</Text>
+          <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
             <MenuItem
               icon="notifications-outline"
               title="Notifications"
@@ -159,8 +159,8 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Support</Text>
-          <View style={styles.sectionContent}>
+          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>Support</Text>
+          <View style={[styles.sectionContent, { backgroundColor: theme.surface }]}>
             <MenuItem
               icon="help-circle-outline"
               title="Help Center"
@@ -180,13 +180,13 @@ export default function ProfileScreen() {
           <CustomButton
             label="Logout"
             onPress={handleLogout}
-            style={{ backgroundColor: "#dc2626", width: width * 0.8 }}
+            style={{ backgroundColor: theme.danger, width: width * 0.8 }}
             textStyle={{ color: "#fff" }}
           />
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Expense Tracker v1.0.0</Text>
+          <Text style={[styles.footerText, { color: theme.textMuted }]}>Expense Tracker v1.0.0</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 15,
-    backgroundColor: "#fff",
+    backgroundColor: "#FFFFFF",
     elevation: 2,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   profileHeader: {
     alignItems: "center",
     paddingVertical: 30,
-    backgroundColor: "#fff",
+    backgroundColor: "#FFFFFF",
     marginBottom: 10,
   },
   avatar: {
@@ -246,12 +246,12 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 22,
     fontWeight: "bold",
-    color: "#333",
+    color: "#2b2f3a",
     marginBottom: 5,
   },
   profileEmail: {
     fontSize: 14,
-    color: "#888",
+    color: "#6b7280",
   },
   streakCard: {
     flexDirection: "row",
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-around",
     paddingVertical: 20,
-    backgroundColor: "#fff",
+    backgroundColor: "#FFFFFF",
     marginBottom: 10,
   },
   statCard: {
@@ -283,12 +283,12 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "#2b2f3a",
     marginTop: 5,
   },
   statLabel: {
     fontSize: 12,
-    color: "#888",
+    color: "#6b7280",
     marginTop: 2,
   },
   section: {
@@ -297,13 +297,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#888",
+    color: "#6b7280",
     textTransform: "uppercase",
     marginHorizontal: 15,
     marginBottom: 8,
   },
   sectionContent: {
-    backgroundColor: "#fff",
+    backgroundColor: "#FFFFFF",
     marginHorizontal: 15,
     borderRadius: 12,
     elevation: 2,
@@ -341,11 +341,11 @@ const styles = StyleSheet.create({
   menuItemTitle: {
     fontSize: 16,
     fontWeight: "500",
-    color: "#333",
+    color: "#2b2f3a",
   },
   menuItemSubtitle: {
     fontSize: 13,
-    color: "#888",
+    color: "#6b7280",
     marginTop: 2,
   },
   destructiveText: {
@@ -361,6 +361,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: "#888",
+    color: "#6b7280",
   },
 });

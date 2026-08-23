@@ -15,13 +15,13 @@ export default function CustomDrawer(props: CustomDrawerProps) {
   return (
     <DrawerContentScrollView {...props} contentContainerStyle={[styles.drawerContainer, { backgroundColor: theme.background }]}>
       <View>
-        <View style={styles.userInfo}>
+        <View style={[styles.userInfo, { borderBottomColor: theme.divider }]}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>U</Text>
           </View>
           <View>
-            <Text style={styles.userName}>User</Text>
-            <Text style={styles.userEmail}>user@example.com</Text>
+            <Text style={[styles.userName, { color: theme.text }]}>User</Text>
+            <Text style={[styles.userEmail, { color: theme.textMuted }]}>user@example.com</Text>
           </View>
         </View>
 
@@ -30,7 +30,7 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           onPress={() => props.navigation.navigate("Home")}
           style={[
             styles.drawerItem,
-            currentRoute === "Home" && styles.activeDrawerItem,
+            currentRoute === "Home" && [styles.activeDrawerItem, { backgroundColor: theme.iconBackground, borderColor: theme.primary }],
           ]}
           icon={() => (
             <Image source={icons.homeIcon} style={{ width: 24, height: 24 }} />
@@ -41,7 +41,7 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           onPress={() => props.navigation.navigate("AddExpense")}
           style={[
             styles.drawerItem,
-            currentRoute === "AddExpense" && styles.activeDrawerItem,
+            currentRoute === "AddExpense" && [styles.activeDrawerItem, { backgroundColor: theme.iconBackground, borderColor: theme.primary }],
           ]}
           icon={() => (
             <Image source={icons.addIcon} style={{ width: 24, height: 24 }} />
@@ -52,7 +52,7 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           onPress={() => props.navigation.navigate("ExpenseList")}
           style={[
             styles.drawerItem,
-            currentRoute === "ExpenseList" && styles.activeDrawerItem,
+            currentRoute === "ExpenseList" && [styles.activeDrawerItem, { backgroundColor: theme.iconBackground, borderColor: theme.primary }],
           ]}
           icon={() => (
             <Image source={icons.addIcon} style={{ width: 24, height: 24 }} />
@@ -63,7 +63,7 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           onPress={() => props.navigation.navigate("Profile")}
           style={[
             styles.drawerItem,
-            currentRoute === "Profile" && styles.activeDrawerItem,
+            currentRoute === "Profile" && [styles.activeDrawerItem, { backgroundColor: theme.iconBackground, borderColor: theme.primary }],
           ]}
           icon={() => (
             <Image source={icons.profileIcon} style={{ width: 24, height: 24 }} />
@@ -74,7 +74,7 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           onPress={() => props.navigation.navigate("Subscriptions")}
           style={[
             styles.drawerItem,
-            currentRoute === "Subscriptions" && styles.activeDrawerItem,
+            currentRoute === "Subscriptions" && [styles.activeDrawerItem, { backgroundColor: theme.iconBackground, borderColor: theme.primary }],
           ]}
           icon={() => (
             <Image source={icons.addIcon} style={{ width: 24, height: 24 }} />
@@ -85,7 +85,7 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           onPress={() => props.navigation.navigate("SavingsGoals")}
           style={[
             styles.drawerItem,
-            currentRoute === "SavingsGoals" && styles.activeDrawerItem,
+            currentRoute === "SavingsGoals" && [styles.activeDrawerItem, { backgroundColor: theme.iconBackground, borderColor: theme.primary }],
           ]}
           icon={() => (
             <Image source={icons.addIcon} style={{ width: 24, height: 24 }} />
@@ -96,7 +96,7 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           onPress={() => props.navigation.navigate("MonthlyWrap")}
           style={[
             styles.drawerItem,
-            currentRoute === "MonthlyWrap" && styles.activeDrawerItem,
+            currentRoute === "MonthlyWrap" && [styles.activeDrawerItem, { backgroundColor: theme.iconBackground, borderColor: theme.primary }],
           ]}
           icon={() => (
             <Image source={icons.addIcon} style={{ width: 24, height: 24 }} />
@@ -107,7 +107,7 @@ export default function CustomDrawer(props: CustomDrawerProps) {
           onPress={() => props.navigation.navigate("Settings")}
           style={[
             styles.drawerItem,
-            currentRoute === "Settings" && styles.activeDrawerItem,
+            currentRoute === "Settings" && [styles.activeDrawerItem, { backgroundColor: theme.iconBackground, borderColor: theme.primary }],
           ]}
           icon={() => (
             <Image source={icons.settingsIcon} style={{ width: 24, height: 24 }} />

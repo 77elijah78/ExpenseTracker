@@ -1,12 +1,12 @@
-import { useEffect } from "react";
-import { router } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
+import { router } from "expo-router";
+import { useEffect } from "react";
 
 export const useAuthGuard = () => {
   const { isAuthenticated, isLoading } = useAuth();
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (isLoading && isAuthenticated) {
       router.replace("/SignIn");
     }
   }, [isAuthenticated, isLoading]);
