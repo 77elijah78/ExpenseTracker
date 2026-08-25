@@ -42,6 +42,10 @@ export interface RootDrawerParamList {
     Home: undefined;
     AddExpense: undefined;
     ExpenseList: undefined;
+    Profile: undefined;
+    Subscriptions: undefined;
+    SavingsGoals: undefined;
+    MonthlyWrap: undefined;
     Settings: undefined;
     [key: string]: undefined | object;
 }
