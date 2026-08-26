@@ -96,3 +96,38 @@ export const exportPdf = async (expenses: ExpenseType[]) => {
   const { uri } = await Print.printToFileAsync({ html });
   await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: "Export Expenses (PDF)" });
 };
+
+const buildExcelHtml = (expenses: ExpenseType[]): string => {
+  const rows = expenses
+    .map(
+      (e) => `<tr>
+        <td>${e.date ?? ""}</td>
+        <td>${e.category || "Uncategorized"}</td>
+        <td>${e.description || ""}</td>
+        <td style="text-align:right">${formatCurrency(e.amount ?? 0, e.currency)}</td>
+      </tr>`
+    )
+    .join("");
+
+  const total = expenses.reduce((s, e) => s + (e.amount ?? 0), 0);
+
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+    <head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Expenses</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head>
+    <body>
+      <h1>Expense Report</h1>
+      <p>Generated ${new Date().toLocaleDateString()}</p>
+      <table border="1">
+        <thead><tr><th>Date</th><th>Category</th><th>Description</th><th style="text-align:right">Amount</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td colspan="3"><b>Total</b></td><td style="text-align:right"><b>${formatCurrency(total)}</b></td></tr></tfoot>
+      </table>
+    </body></html>`;
+};
+
+export const exportExcel = async (expenses: ExpenseType[]) => {
+  if (!expenses.length) throw new Error("No expenses to export");
+  const html = buildExcelHtml(expenses);
+  const uri = FileSystem.documentDirectory + `expenses_${Date.now()}.xls`;
+  await FileSystem.writeAsStringAsync(uri, html, { encoding: FileSystem.EncodingType.UTF8 });
+  await Sharing.shareAsync(uri, { mimeType: "application/vnd.ms-excel", dialogTitle: "Export Expenses (Excel)" });
+};

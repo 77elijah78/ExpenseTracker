@@ -15,7 +15,7 @@ import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
 import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery, getAllExpensesQuery, getAuditLogQuery, addAuditLogQuery } from "@/database/queries";
-import { exportCsv, exportPdf, backupDatabase } from "@/utils/export";
+import { exportCsv, exportPdf, exportExcel, backupDatabase } from "@/utils/export";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppTheme } from "@/theme/useAppTheme";
@@ -137,6 +137,17 @@ const Settings = () => {
               await exportPdf(data);
             } catch (e: any) {
               Alert.alert("Export failed", e.message || "Unable to export PDF");
+            }
+          },
+        },
+        {
+          text: "Excel",
+          onPress: async () => {
+            try {
+              const data = (await getAllExpensesQuery(user?.id || 1)) as any[];
+              await exportExcel(data);
+            } catch (e: any) {
+              Alert.alert("Export failed", e.message || "Unable to export Excel");
             }
           },
         },
