@@ -68,3 +68,42 @@ export const checkBudgetAlerts = async (totalSpent: number, budget: number) => {
     );
   }
 };
+
+const DAILY_REMINDER_ID = "expense-daily-reminder";
+
+export const scheduleDailyReminder = async (hour: number, minute: number) => {
+  const hasPermission = await requestNotificationPermissions();
+  if (!hasPermission) {
+    return false;
+  }
+
+  await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_ID).catch(() => {});
+
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "Expense Reminder",
+      body: "Don't forget to log your expenses for today.",
+      sound: "default",
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DAILY,
+      hour,
+      minute,
+    },
+  });
+
+  return true;
+};
+
+export const cancelDailyReminder = async () => {
+  await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_ID).catch(() => {});
+};
+
+export const hasDailyReminder = async (): Promise<boolean> => {
+  try {
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    return scheduled.some((n) => n.identifier === DAILY_REMINDER_ID);
+  } catch {
+    return false;
+  }
+};

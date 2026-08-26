@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
 import { setBudgetQuery, getBudgetQuery, deleteBudgetQuery, getAllExpensesQuery, getAuditLogQuery, addAuditLogQuery } from "@/database/queries";
 import { exportCsv, exportPdf, exportExcel, backupDatabase } from "@/utils/export";
+import { scheduleDailyReminder, cancelDailyReminder, hasDailyReminder } from "@/utils/notifications";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppTheme } from "@/theme/useAppTheme";
@@ -27,6 +28,7 @@ const Settings = () => {
   const theme = useAppTheme();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
+  const [dailyReminderEnabled, setDailyReminderEnabled] = useState(false);
   const [budgetAmount, setBudgetAmount] = useState("");
   const [budgetPeriod, setBudgetPeriod] = useState("monthly");
   const [hasBudget, setHasBudget] = useState(false);
@@ -34,7 +36,30 @@ const Settings = () => {
 
   useEffect(() => {
     loadBudget();
+    loadReminderState();
   }, []);
+
+  const loadReminderState = async () => {
+    try {
+      const active = await hasDailyReminder();
+      setDailyReminderEnabled(active);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleDailyReminderToggle = async (value: boolean) => {
+    setDailyReminderEnabled(value);
+    if (value) {
+      const ok = await scheduleDailyReminder(9, 0);
+      if (!ok) {
+        setDailyReminderEnabled(false);
+        Alert.alert("Permission denied", "Enable notifications to receive daily reminders.");
+      }
+    } else {
+      await cancelDailyReminder();
+    }
+  };
 
   const loadBudget = async () => {
     try {
@@ -222,6 +247,18 @@ const Settings = () => {
                 <Switch
                   value={notificationsEnabled}
                   onValueChange={setNotificationsEnabled}
+                  trackColor={{ false: theme.border, true: theme.primary }}
+                />
+              }
+            />
+            <SettingItem
+              icon="alarm-outline"
+              title="Daily Expense Reminder"
+              subtitle="Get reminded to log expenses each day"
+              rightElement={
+                <Switch
+                  value={dailyReminderEnabled}
+                  onValueChange={handleDailyReminderToggle}
                   trackColor={{ false: theme.border, true: theme.primary }}
                 />
               }
