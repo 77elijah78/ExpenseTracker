@@ -14,11 +14,12 @@ import {
   Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { getAllExpensesQuery, deleteExpenseQuery, updateExpenseQuery, addAuditLogQuery } from "@/database/queries";
+import { getAllExpensesQuery, deleteExpenseQuery, updateExpenseQuery, addAuditLogQuery, getCategoriesQuery } from "@/database/queries";
 import { ExpenseType } from "@/types";
 import CustomDrawerToggle from "@/components/CustomDrawerToggle";
 import { Ionicons } from "@expo/vector-icons";
 import CustomButton from "@/components/CustomButton";
+import { Dropdown } from "react-native-element-dropdown";
 import { useAuth } from "@/context/AuthContext";
 import { useAppTheme } from "@/theme/useAppTheme";
 
@@ -40,6 +41,21 @@ const ExpenseList = () => {
   const [editDate, setEditDate] = useState("");
   const [editCategory, setEditCategory] = useState("");
   const [editCurrency, setEditCurrency] = useState("USD");
+  const [categoryOptions, setCategoryOptions] = useState<{ label: string; value: number }[]>([]);
+  const [editCategoryId, setEditCategoryId] = useState<number | null>(null);
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  const loadCategories = async () => {
+    try {
+      const cats = await getCategoriesQuery(user?.id || 1) as any[];
+      setCategoryOptions(cats.map((c: any) => ({ label: c.name, value: c.id })));
+    } catch {
+      // non-blocking
+    }
+  };
 
   const openEdit = (item: ExpenseType) => {
     setEditingExpense(item);
@@ -48,6 +64,8 @@ const ExpenseList = () => {
     setEditDate(item.date || "");
     setEditCategory(item.category || "");
     setEditCurrency(item.currency || "USD");
+    const match = categoryOptions.find((c) => c.label === item.category);
+    setEditCategoryId(match ? match.value : null);
   };
 
   const handleUpdate = async () => {
@@ -66,7 +84,7 @@ const ExpenseList = () => {
         parseFloat(editAmount),
         editDescription.trim(),
         editDate,
-        undefined,
+        editCategoryId ?? undefined,
         editCurrency
       );
       setEditingExpense(null);
@@ -407,6 +425,24 @@ const ExpenseList = () => {
               onChangeText={setEditDescription}
             />
 
+            <Text style={[styles.editModalLabel, { color: theme.textMuted }]}>Category</Text>
+            <Dropdown
+              style={[styles.editModalDropdown, { borderColor: theme.inputBorder }]}
+              containerStyle={{ borderRadius: 10 }}
+              itemTextStyle={{ color: theme.text }}
+              selectedTextStyle={{ color: theme.text }}
+              data={categoryOptions}
+              labelField="label"
+              valueField="value"
+              value={editCategoryId}
+              onChange={(item) => {
+                setEditCategoryId(item.value);
+                setEditCategory(item.label);
+              }}
+              placeholder="Select category"
+              placeholderStyle={{ color: theme.textMuted }}
+            />
+
             <View style={styles.editModalButtons}>
               <TouchableOpacity
                 style={[styles.editModalButton, { backgroundColor: theme.chipBackground }]}
@@ -657,6 +693,13 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   editModalInput: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 10,
+    padding: 12,
+    fontSize: 16,
+  },
+  editModalDropdown: {
     borderWidth: 1,
     borderColor: "#ddd",
     borderRadius: 10,
