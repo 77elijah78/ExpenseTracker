@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import * as SecureStore from "expo-secure-store";
 import { getUserByEmailQuery, createUserQuery } from "@/database/queries";
 import { seedDatabase } from "@/database/seed";
 import { hashPassword, verifyPassword } from "@/utils/crypto";
@@ -14,6 +15,7 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const SESSION_KEY = "expense_tracker_session_email";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<UserType | null>(null);
@@ -22,9 +24,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const stored = await getUserByEmailQuery("user@example.com");
-        if (stored) {
-          setUser(stored as UserType);
+        const storedEmail = await SecureStore.getItemAsync(SESSION_KEY);
+        if (storedEmail) {
+          const found = await getUserByEmailQuery(storedEmail);
+          if (found) {
+            setUser(found as UserType);
+          }
         }
       } catch (error) {
         console.error("Failed to load user session:", error);
@@ -46,6 +51,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return { success: false, error: "Incorrect password. Please try again." };
       }
       setUser(found as UserType);
+      await SecureStore.setItemAsync(SESSION_KEY, email);
       await seedDatabase((found as UserType).id || 1);
       return { success: true };
     } catch (error) {
@@ -65,6 +71,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (newUser) {
         const user = newUser as UserType;
         setUser(user);
+        await SecureStore.setItemAsync(SESSION_KEY, email);
         await seedDatabase(user.id || 1);
       }
       return { success: true };
@@ -73,7 +80,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await SecureStore.deleteItemAsync(SESSION_KEY);
+    } catch {
+      // ignore cleanup errors
+    }
     setUser(null);
   };
 
