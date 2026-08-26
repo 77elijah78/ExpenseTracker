@@ -76,7 +76,7 @@ export default function ProfileScreen() {
   }) => (
     <TouchableOpacity style={[styles.menuItem, { borderBottomColor: theme.divider }]} onPress={onPress}>
       <View style={styles.menuItemLeft}>
-        <View style={[styles.menuIconContainer, destructive && styles.destructiveIcon, { backgroundColor: destructive ? undefined : theme.iconBackground }]}>
+         <View style={[styles.menuIconContainer, destructive && styles.destructiveIcon, { backgroundColor: destructive ? theme.danger + "20" : theme.iconBackground }]}>
           <Ionicons name={icon as any} size={22} color={destructive ? theme.danger : theme.primary} />
         </View>
         <View>
@@ -99,7 +99,7 @@ export default function ProfileScreen() {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.profileHeader, { backgroundColor: theme.surface }]}>
-          <View style={styles.avatar}>
+          <View style={[styles.avatar, { backgroundColor: theme.primary }]}>
             <Text style={styles.avatarText}>
               {user ? getInitials(user.name) : "U"}
             </Text>
@@ -336,7 +336,6 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   destructiveIcon: {
-    backgroundColor: "#fee2e2",
   },
   menuItemTitle: {
     fontSize: 16,

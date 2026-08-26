@@ -165,10 +165,11 @@ const Settings = () => {
       disabled={!onPress}
     >
       <View style={styles.settingLeft}>
-        <View
+         <View
           style={[
             styles.iconContainer,
             destructive && styles.destructiveIcon,
+            { backgroundColor: destructive ? theme.danger + "20" : theme.iconBackground },
           ]}
         >
           <Ionicons
@@ -502,7 +503,6 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   destructiveIcon: {
-    backgroundColor: "#fee2e2",
   },
   settingTitle: {
     fontSize: 16,

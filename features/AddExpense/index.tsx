@@ -340,11 +340,12 @@ const AddExpense = () => {
         onRequestClose={() => setShowAddCategoryModal(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Add New Category</Text>
+          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>Add New Category</Text>
             <TextInput
-              style={styles.modalInput}
+              style={[styles.modalInput, { borderColor: theme.inputBorder, color: theme.text }]}
               placeholder="Category name"
+              placeholderTextColor={theme.textMuted}
               value={newCategoryName}
               onChangeText={setNewCategoryName}
               autoFocus

@@ -1,10 +1,15 @@
 import { Text, View } from "react-native";
+import { useAppTheme } from "@/theme/useAppTheme";
 
 interface LegendItem {
   value: number;
   color: string;
   category: string;
   amount: number;
+}
+
+interface RenderLegendComponentProps {
+  data: LegendItem[];
 }
 
 const renderDot = (color: string) => {
@@ -21,8 +26,9 @@ const renderDot = (color: string) => {
   );
 };
 
+const RenderLegendComponent = ({ data = [] }: RenderLegendComponentProps) => {
+  const theme = useAppTheme();
 
-const renderLegendComponent = (data: LegendItem[] = []) => {
   if (data.length === 0) {
     return (
       <View style={{
@@ -32,7 +38,7 @@ const renderLegendComponent = (data: LegendItem[] = []) => {
         marginLeft:20,
         marginVertical:15
       }}>
-        <Text style={{color: '#888'}}>No data available</Text>
+        <Text style={{color: theme.textMuted}}>No data available</Text>
       </View>
     );
   }
@@ -55,7 +61,7 @@ const renderLegendComponent = (data: LegendItem[] = []) => {
             marginBottom: 8,
           }}>
           {renderDot(item.color)}
-          <Text style={{color: 'black', fontSize: 12}}>
+          <Text style={{color: theme.text, fontSize: 12}}>
             {item.category}: {item.value}%
           </Text>
         </View>
@@ -64,4 +70,4 @@ const renderLegendComponent = (data: LegendItem[] = []) => {
   );
 };
 
-export default renderLegendComponent;
+export default RenderLegendComponent;

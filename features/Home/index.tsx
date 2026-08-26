@@ -1,5 +1,5 @@
 import CustomDrawerToggle from "@/components/CustomDrawerToggle";
-import renderLegendComponent from "@/components/RenderLegendComponent";
+import RenderLegendComponent from "@/components/RenderLegendComponent";
 import React, { useEffect, useState, useMemo } from "react";
 import { StyleSheet, Text, useWindowDimensions, View, TouchableOpacity } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
@@ -181,7 +181,7 @@ export default function HomeScreen() {
               sectionAutoFocus
               radius={90}
               innerRadius={60}
-              innerCircleColor="#232B5D"
+              innerCircleColor={theme.surface}
               centerLabelComponent={() => {
                 return (
                   <View
@@ -190,13 +190,13 @@ export default function HomeScreen() {
                     <Text
                       style={{
                         fontSize: 18,
-                        color: "white",
+                        color: theme.text,
                         fontWeight: "bold",
                       }}
                     >
                       {loading ? "..." : formatCurrency(totalExpenses)}
                     </Text>
-                    <Text style={{ fontSize: 12, color: "white" }}>
+                    <Text style={{ fontSize: 12, color: theme.textMuted }}>
                       {selectedPeriod}
                     </Text>
                   </View>
@@ -204,7 +204,7 @@ export default function HomeScreen() {
               }}
             />
           </View>
-          {renderLegendComponent(categoryBreakdown)}
+          {RenderLegendComponent({ data: categoryBreakdown })}
         </View>
       </View>
     </SafeAreaView>

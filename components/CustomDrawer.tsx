@@ -16,8 +16,8 @@ export default function CustomDrawer(props: CustomDrawerProps) {
     <DrawerContentScrollView {...props} contentContainerStyle={[styles.drawerContainer, { backgroundColor: theme.background }]}>
       <View>
         <View style={[styles.userInfo, { borderBottomColor: theme.divider }]}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>U</Text>
+          <View style={[styles.avatar, { backgroundColor: theme.primary }]}>
+            <Text style={[styles.avatarText, { color: theme.surface }]}>U</Text>
           </View>
           <View>
             <Text style={[styles.userName, { color: theme.text }]}>User</Text>
