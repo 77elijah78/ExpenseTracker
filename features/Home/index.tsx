@@ -6,6 +6,7 @@ import { PieChart } from "react-native-gifted-charts";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getAllExpensesQuery } from "@/database/queries";
 import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "@/context/AuthContext";
 import { useAppTheme } from "@/theme/useAppTheme";
 
 type PeriodType = "week" | "month" | "year";
@@ -13,6 +14,7 @@ type PeriodType = "week" | "month" | "year";
 export default function HomeScreen() {
   const { height, width } = useWindowDimensions();
   const theme = useAppTheme();
+  const { userId } = useAuth();
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [loading, setLoading] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodType>("month");
@@ -28,7 +30,7 @@ export default function HomeScreen() {
 
   const loadStats = async () => {
     try {
-      const data = await getAllExpensesQuery(1);
+      const data = await getAllExpensesQuery(userId);
       setExpenses(data);
       const filtered = filterByPeriod(data, selectedPeriod);
       const total = filtered.reduce((sum: number, exp: any) => sum + (exp.amount || 0), 0);

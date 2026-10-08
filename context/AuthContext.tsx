@@ -7,6 +7,7 @@ import { UserType } from "@/types";
 
 interface AuthContextType {
   user: UserType | null;
+  userId: number;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
@@ -80,9 +81,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const logout = async () => {
+  const logout = () => {
     try {
-      await SecureStore.deleteItemAsync(SESSION_KEY);
+      SecureStore.deleteItemAsync(SESSION_KEY);
     } catch {
       // ignore cleanup errors
     }
@@ -90,7 +91,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, isAuthenticated: !!user, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, userId: user?.id || 1, isLoading, isAuthenticated: !!user, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -7,7 +7,7 @@ export const useAuthGuard = () => {
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      router.replace("/SignIn");
+      router.replace("/(auth)/SignIn");
     }
   }, [isAuthenticated, isLoading]);
 
