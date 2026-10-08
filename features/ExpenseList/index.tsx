@@ -26,7 +26,7 @@ import { useAppTheme } from "@/theme/useAppTheme";
 const ExpenseList = () => {
   const { height, width } = useWindowDimensions();
   const theme = useAppTheme();
-  const { user } = useAuth();
+  const { userId } = useAuth();
   const [expenses, setExpenses] = useState<ExpenseType[]>([]);
   const [filteredExpenses, setFilteredExpenses] = useState<ExpenseType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,7 +50,7 @@ const ExpenseList = () => {
 
   const loadCategories = async () => {
     try {
-      const cats = await getCategoriesQuery(user?.id || 1) as any[];
+      const cats = await getCategoriesQuery(userId) as any[];
       setCategoryOptions(cats.map((c: any) => ({ label: c.name, value: c.id })));
     } catch {
       // non-blocking
@@ -89,7 +89,7 @@ const ExpenseList = () => {
       );
       setEditingExpense(null);
       await loadExpenses();
-      await addAuditLogQuery("UPDATE", "expense", editingExpense.id, `Updated to ${editAmount} ${editCurrency}`, user?.id || 1);
+      await addAuditLogQuery("UPDATE", "expense", editingExpense.id, `Updated to ${editAmount} ${editCurrency}`, userId);
       Alert.alert("Success", "Expense updated");
     } catch (error) {
       Alert.alert("Error", "Failed to update expense");
@@ -98,7 +98,7 @@ const ExpenseList = () => {
 
   const loadExpenses = async () => {
     try {
-      const data = await getAllExpensesQuery(user?.id || 1) as ExpenseType[];
+      const data = await getAllExpensesQuery(userId) as ExpenseType[];
       const sorted = data.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       setExpenses(sorted);
       const uniqueCategories = [...new Set(sorted.map(exp => exp.category).filter(Boolean))] as string[];
@@ -168,7 +168,7 @@ const ExpenseList = () => {
         onPress: async () => {
           try {
             await deleteExpenseQuery(id);
-            await addAuditLogQuery("DELETE", "expense", id, "Deleted expense", user?.id || 1);
+            await addAuditLogQuery("DELETE", "expense", id, "Deleted expense", userId);
             setExpenses((prev) => prev.filter((exp) => exp.id !== id));
             Alert.alert("Success", "Expense deleted successfully");
           } catch (error) {

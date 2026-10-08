@@ -30,8 +30,8 @@ interface Goal {
 }
 
 const SavingsGoals = () => {
-  const { height, width } = useWindowDimensions();
-  const { user } = useAuth();
+const { height, width } = useWindowDimensions();
+  const { userId } = useAuth();
   const theme = useAppTheme();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +43,7 @@ const SavingsGoals = () => {
 
   const load = async () => {
     try {
-      const data = (await getSavingsGoalsQuery(user?.id || 1)) as Goal[];
+      const data = (await getSavingsGoalsQuery(userId)) as Goal[];
       setGoals(data);
     } catch {
       Alert.alert("Error", "Failed to load goals");
@@ -62,7 +62,7 @@ const SavingsGoals = () => {
       return;
     }
     try {
-      await addSavingsGoalQuery(name.trim(), parseFloat(target), user?.id || 1);
+      await addSavingsGoalQuery(name.trim(), parseFloat(target), userId);
       setShowForm(false);
       setName("");
       setTarget("");

@@ -18,20 +18,20 @@ import { useAppTheme } from "@/theme/useAppTheme";
 export default function ProfileScreen() {
   const { height, width } = useWindowDimensions();
   const theme = useAppTheme();
-  const { user, logout } = useAuth();
+  const { userId, user, logout } = useAuth();
   const [streak, setStreak] = useState<{ current: number; longest: number }>({ current: 0, longest: 0 });
 
   useEffect(() => {
     (async () => {
       try {
         const { getStreakQuery } = await import("@/database/queries");
-        const s = await getStreakQuery(user?.id || 1);
+        const s = await getStreakQuery(userId);
         if (s) setStreak({ current: s.current_streak, longest: s.longest_streak });
       } catch {
         // ignore
       }
     })();
-  }, [user]);
+  }, [userId]);
 
   const handleLogout = () => {
     Alert.alert(

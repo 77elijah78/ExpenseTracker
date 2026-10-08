@@ -24,8 +24,8 @@ interface SubItem {
 }
 
 const Subscriptions = () => {
-  const { height, width } = useWindowDimensions();
-  const { user } = useAuth();
+const { height, width } = useWindowDimensions();
+  const { userId } = useAuth();
   const theme = useAppTheme();
   const [items, setItems] = useState<SubItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,7 +36,7 @@ const Subscriptions = () => {
 
   const load = async () => {
     try {
-      const data = (await getRecurringExpensesQuery(user?.id || 1)) as any[];
+      const data = (await getRecurringExpensesQuery(userId)) as any[];
       const mapped = data.map((e) => ({
         id: e.id,
         amount: e.amount,

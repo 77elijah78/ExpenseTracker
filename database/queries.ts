@@ -51,9 +51,17 @@ export const getExpenseByIdQuery = async (expenseId: number) => {
 
 export const updateExpenseQuery = async (expenseId: number, amount: number, description: string, date: string, categoryId?: number, currency?: string) => {
   const database = await getDB();
+  let catName: string | null = null;
+  if (categoryId != null) {
+    const row = await database.getFirstAsync<{ name: string } | null>(
+      "SELECT name FROM categories WHERE id = ?",
+      [categoryId]
+    );
+    catName = row?.name ?? null;
+  }
   return database.runAsync(
-    "UPDATE expenses SET amount = ?, description = ?, date = ?, category_id = ?, currency = ? WHERE id = ?",
-    [amount, description, date, categoryId ?? null, currency ?? "USD", expenseId]
+    "UPDATE expenses SET amount = ?, description = ?, date = ?, category_id = ?, category = ?, currency = ? WHERE id = ?",
+    [amount, description, date, categoryId ?? null, catName, currency ?? "USD", expenseId]
   );
 };
 

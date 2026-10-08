@@ -32,7 +32,7 @@ import { useAppTheme } from "@/theme/useAppTheme";
 const AddExpense = () => {
   const { height, width } = useWindowDimensions();
   const theme = useAppTheme();
-  const { user } = useAuth();
+  const { userId } = useAuth();
 
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [amount, setAmount] = useState("");
@@ -53,7 +53,7 @@ const AddExpense = () => {
 
   const loadMerchants = async () => {
     try {
-      const list = await getMerchantSuggestionsQuery(user?.id || 1);
+      const list = await getMerchantSuggestionsQuery(userId);
       setMerchantSuggestions(list);
     } catch {
       // suggestions optional
@@ -73,14 +73,21 @@ const AddExpense = () => {
 
   const loadCategories = async () => {
     try {
-      const cats = await getCategoriesQuery(user?.id || 1);
+      const cats = await getCategoriesQuery(userId);
       if (cats && cats.length > 0) {
-        setCategories(cats.map((c: any) => ({ title: c.name, icon: c.icon, color: "#888" })));
+        const mapped = cats.map((c: any) => ({ title: c.name, icon: c.icon, color: "#888" }));
+        setCategories(mapped);
+        const defaultCat = mapped.find((c) => c.title === "Food") || mapped[0];
+        if (defaultCat) {
+          setSelectedCategory(defaultCat.title);
+        }
       } else {
         setCategories(defaultCategories);
+        setSelectedCategory(defaultCategories[0].title);
       }
     } catch (error) {
       setCategories(defaultCategories);
+      setSelectedCategory(defaultCategories[0].title);
     }
   };
 
@@ -91,7 +98,7 @@ const AddExpense = () => {
     }
 
     try {
-      await addCategoryQuery(newCategoryName.trim(), "custom", user?.id || 1);
+      await addCategoryQuery(newCategoryName.trim(), "custom", userId);
       setCategories([...categories, { title: newCategoryName.trim(), icon: icons.addIcon, color: "#888" }]);
       setNewCategoryName("");
       setShowAddCategoryModal(false);
@@ -140,16 +147,16 @@ const AddExpense = () => {
         expense.date,
         undefined,
         expense.currency,
-        user?.id || 1,
+        userId,
         isRecurring,
         isRecurring ? "monthly" : null
       );
 
-      await recordActivity(user?.id || 1);
+      await recordActivity(userId);
 
-      const budget = await getBudgetQuery(user?.id || 1);
+      const budget = await getBudgetQuery(userId);
       if (budget) {
-        const allExpenses = await (await import("@/database/queries")).getAllExpensesQuery(user?.id || 1);
+        const allExpenses = await (await import("@/database/queries")).getAllExpensesQuery(userId);
         const totalSpent = allExpenses.reduce((sum: number, exp: any) => sum + (exp.amount || 0), 0);
         await checkBudgetAlerts(totalSpent, budget.amount);
       }

@@ -15,7 +15,7 @@ import { useAppTheme } from "@/theme/useAppTheme";
 
 const MonthlyWrap = () => {
   const { height, width } = useWindowDimensions();
-  const { user } = useAuth();
+  const { userId } = useAuth();
   const theme = useAppTheme();
   const [total, setTotal] = useState(0);
   const [prevTotal, setPrevTotal] = useState(0);
@@ -28,7 +28,7 @@ const MonthlyWrap = () => {
 
   const load = async () => {
     try {
-      const data = (await getAllExpensesQuery(user?.id || 1)) as any[];
+      const data = (await getAllExpensesQuery(userId)) as any[];
       const now = new Date();
       const thisMonth = data.filter((e) => {
         const d = new Date(e.date);

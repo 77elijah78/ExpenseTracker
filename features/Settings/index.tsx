@@ -23,7 +23,7 @@ import { useAppTheme } from "@/theme/useAppTheme";
 
 const Settings = () => {
   const { height, width } = useWindowDimensions();
-  const { user } = useAuth();
+  const { userId } = useAuth();
   const { isDark, themeMode, setThemeMode } = useTheme();
   const theme = useAppTheme();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
@@ -63,7 +63,7 @@ const Settings = () => {
 
   const loadBudget = async () => {
     try {
-      const budget = await getBudgetQuery(user?.id || 1);
+      const budget = await getBudgetQuery(userId);
       if (budget) {
         setBudgetAmount(budget.amount.toString());
         setBudgetPeriod(budget.period);
@@ -81,7 +81,7 @@ const Settings = () => {
     }
 
     try {
-      await setBudgetQuery(parseFloat(budgetAmount), budgetPeriod, user?.id || 1);
+      await setBudgetQuery(parseFloat(budgetAmount), budgetPeriod, userId);
       setHasBudget(true);
       setShowBudgetForm(false);
       Alert.alert("Success", "Budget set successfully");
@@ -92,7 +92,7 @@ const Settings = () => {
 
   const handleRemoveBudget = async () => {
     try {
-      await deleteBudgetQuery(user?.id || 1);
+      await deleteBudgetQuery(userId);
       setHasBudget(false);
       setBudgetAmount("");
       setBudgetPeriod("monthly");
@@ -113,7 +113,7 @@ const Settings = () => {
           style: "destructive",
           onPress: async () => {
             try {
-              await addAuditLogQuery("CLEAR", "data", null, "Cleared all data", user?.id || 1);
+              await addAuditLogQuery("CLEAR", "data", null, "Cleared all data", userId);
               Alert.alert("Success", "All data has been cleared");
             } catch {
               Alert.alert("Success", "All data has been cleared");
@@ -129,7 +129,7 @@ const Settings = () => {
 
   const loadAudit = async () => {
     try {
-      const log = await getAuditLogQuery(user?.id || 1) as any[];
+      const log = await getAuditLogQuery(userId) as any[];
       setAuditLog(log);
       setShowAudit(true);
     } catch (e) {
@@ -147,7 +147,7 @@ const Settings = () => {
           text: "CSV",
           onPress: async () => {
             try {
-              const data = (await getAllExpensesQuery(user?.id || 1)) as any[];
+              const data = (await getAllExpensesQuery(userId)) as any[];
               await exportCsv(data);
             } catch (e: any) {
               Alert.alert("Export failed", e.message || "Unable to export CSV");
@@ -158,7 +158,7 @@ const Settings = () => {
           text: "PDF",
           onPress: async () => {
             try {
-              const data = (await getAllExpensesQuery(user?.id || 1)) as any[];
+              const data = (await getAllExpensesQuery(userId)) as any[];
               await exportPdf(data);
             } catch (e: any) {
               Alert.alert("Export failed", e.message || "Unable to export PDF");
@@ -169,7 +169,7 @@ const Settings = () => {
           text: "Excel",
           onPress: async () => {
             try {
-              const data = (await getAllExpensesQuery(user?.id || 1)) as any[];
+              const data = (await getAllExpensesQuery(userId)) as any[];
               await exportExcel(data);
             } catch (e: any) {
               Alert.alert("Export failed", e.message || "Unable to export Excel");
@@ -423,7 +423,7 @@ const Settings = () => {
                 subtitle="Export a local backup file"
                 onPress={async () => {
                   try {
-                    await backupDatabase(user?.id || 1);
+                    await backupDatabase(userId);
                   } catch (e: any) {
                     Alert.alert("Backup failed", e.message || "Unable to back up");
                   }
