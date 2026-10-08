@@ -25,9 +25,17 @@ export const addExpenseQuery = async (
   recurrence?: string | null
 ) => {
   const database = await getDB();
+  let catName: string | null = null;
+  if (categoryId != null) {
+    const row = await database.getFirstAsync<{ name: string } | null>(
+      "SELECT name FROM categories WHERE id = ?",
+      [categoryId]
+    );
+    catName = row?.name ?? null;
+  }
   return database.runAsync(
-    "INSERT INTO expenses (amount, description, date, category_id, currency, user_id, is_recurring, recurrence) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-    [amount, description, date, categoryId ?? null, currency ?? "USD", userId ?? 1, isRecurring ? 1 : 0, recurrence ?? null]
+    "INSERT INTO expenses (amount, description, date, category_id, category, currency, user_id, is_recurring, recurrence) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [amount, description, date, categoryId ?? null, catName, currency ?? "USD", userId ?? 1, isRecurring ? 1 : 0, recurrence ?? null]
   );
 }
 

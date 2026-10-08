@@ -27,6 +27,7 @@ export const initializeSchema = async (database: SQLite.SQLiteDatabase) => {
             description TEXT NOT NULL,
             date TEXT NOT NULL,
             category_id INTEGER,
+            category TEXT,
             currency TEXT DEFAULT 'USD',
             user_id INTEGER NOT NULL,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
@@ -34,6 +35,13 @@ export const initializeSchema = async (database: SQLite.SQLiteDatabase) => {
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         )
     `);
+
+    // Add category column to existing expenses table (safe on upgrade)
+    try {
+      await database.runAsync("ALTER TABLE expenses ADD COLUMN category TEXT");
+    } catch {
+      // column already exists — ignore
+    }
 
     await database.runAsync(`
         CREATE INDEX IF NOT EXISTS idx_expenses_user_id ON expenses(user_id)
