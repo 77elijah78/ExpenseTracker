@@ -61,8 +61,8 @@ const MonthlyWrap = () => {
 
   const delta = total - prevTotal;
   const deltaPct = prevTotal > 0 ? Math.round((delta / prevTotal) * 100) : 0;
-  const fmt = (n: number) =>
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
+  const fmt = (n: number, currency: string = "USD") =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency }).format(n);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>

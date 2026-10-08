@@ -24,7 +24,7 @@ interface SubItem {
 }
 
 const Subscriptions = () => {
-const { height, width } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const { userId } = useAuth();
   const theme = useAppTheme();
   const [items, setItems] = useState<SubItem[]>([]);
