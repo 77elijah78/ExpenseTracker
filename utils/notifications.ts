@@ -1,7 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
-Notifications.setNotificationChannelAsync("budcast-alerts", {
+Notifications.setNotificationChannelAsync("budget-alerts", {
   name: "Budget Alerts",
   importance: Notifications.AndroidImportance.HIGH,
   vibrationPattern: [0, 250, 250, 250],
@@ -12,6 +12,10 @@ export const requestNotificationPermissions = async () => {
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("budget-alerts", {
       name: "Budget Alerts",
+      importance: Notifications.AndroidImportance.HIGH,
+    });
+    await Notifications.setNotificationChannelAsync("daily-reminder", {
+      name: "Daily Reminder",
       importance: Notifications.AndroidImportance.HIGH,
     });
   }
@@ -89,6 +93,7 @@ export const scheduleDailyReminder = async (hour: number, minute: number) => {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour,
       minute,
+      channelId: Platform.OS === "android" ? "daily-reminder" : undefined,
     },
   });
 
